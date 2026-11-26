@@ -1,0 +1,221 @@
+{
+  "version": "1.8.1",
+  "tablePrefix": "autobridge_",
+  "tables": [
+    {
+      "name": "autobridge_jobs",
+      "partitionKey": "jobId",
+      "sortKey": null,
+      "keyTypes": {
+        "jobId": "S",
+        "site": "S"
+      },
+      "ttlAttribute": null,
+      "globalSecondaryIndexes": [
+        {
+          "name": "byRecent",
+          "partitionKey": "site",
+          "sortKey": "jobId"
+        }
+      ],
+      "attributes": {
+        "siteChecks": "L [{id, label, checked}] — B3 (v1.6)",
+        "tokens": "M {input N, output N} — AI (A7에도 보임, v1.6)",
+        "costUsd": "N — AI (A7에도 보임, v1.6)"
+      }
+    },
+    {
+      "name": "autobridge_job_logs",
+      "partitionKey": "jobId",
+      "sortKey": "seq",
+      "keyTypes": {
+        "jobId": "S",
+        "seq": "S"
+      },
+      "ttlAttribute": "ttl",
+      "globalSecondaryIndexes": []
+    },
+    {
+      "name": "autobridge_job_points",
+      "partitionKey": "jobId",
+      "sortKey": "pointId",
+      "keyTypes": {
+        "jobId": "S",
+        "pointId": "S"
+      },
+      "ttlAttribute": null,
+      "globalSecondaryIndexes": []
+    },
+    {
+      "name": "autobridge_traces",
+      "partitionKey": "jobId",
+      "sortKey": "sk",
+      "keyTypes": {
+        "jobId": "S",
+        "sk": "S"
+      },
+      "ttlAttribute": "ttl",
+      "globalSecondaryIndexes": []
+    },
+    {
+      "name": "autobridge_devices",
+      "partitionKey": "deviceId",
+      "sortKey": null,
+      "keyTypes": {
+        "deviceId": "S",
+        "site": "S"
+      },
+      "ttlAttribute": null,
+      "globalSecondaryIndexes": [
+        {
+          "name": "bySite",
+          "partitionKey": "site",
+          "sortKey": null
+        }
+      ],
+      "attributes": {
+        "location": "M {floor S, x N, y N} — C6 (v1.6)",
+        "alarmAck": "M {by S, at S, note S|NULL} — E7 (v1.6)"
+      }
+    },
+    {
+      "name": "autobridge_telemetry",
+      "partitionKey": "deviceId",
+      "sortKey": "tsMs",
+      "keyTypes": {
+        "deviceId": "S",
+        "tsMs": "N"
+      },
+      "ttlAttribute": "ttl",
+      "globalSecondaryIndexes": []
+    },
+    {
+      "name": "autobridge_diagnoses",
+      "partitionKey": "deviceId",
+      "sortKey": "createdAt",
+      "keyTypes": {
+        "deviceId": "S",
+        "createdAt": "S"
+      },
+      "ttlAttribute": "ttl",
+      "globalSecondaryIndexes": []
+    },
+    {
+      "name": "autobridge_control_requests",
+      "partitionKey": "requestId",
+      "sortKey": null,
+      "keyTypes": {
+        "requestId": "S",
+        "deviceId": "S",
+        "createdAt": "S"
+      },
+      "ttlAttribute": null,
+      "globalSecondaryIndexes": [
+        {
+          "name": "byDevice",
+          "partitionKey": "deviceId",
+          "sortKey": "createdAt"
+        }
+      ],
+      "attributes": {
+        "version": "N — Spring이 상태를 바꿀 때마다 +1 (없으면 1로 봄, v1.6)"
+      }
+    },
+    {
+      "name": "autobridge_audit",
+      "partitionKey": "requestId",
+      "sortKey": "sk",
+      "keyTypes": {
+        "requestId": "S",
+        "sk": "S"
+      },
+      "ttlAttribute": null,
+      "globalSecondaryIndexes": []
+    },
+    {
+      "name": "autobridge_blocked",
+      "partitionKey": "site",
+      "sortKey": "requestedAt",
+      "keyTypes": {
+        "site": "S",
+        "requestedAt": "S"
+      },
+      "ttlAttribute": "ttl",
+      "globalSecondaryIndexes": []
+    },
+    {
+      "name": "autobridge_notifications",
+      "partitionKey": "site",
+      "sortKey": "sk",
+      "keyTypes": {
+        "site": "S",
+        "sk": "S"
+      },
+      "ttlAttribute": "ttl",
+      "globalSecondaryIndexes": []
+    },
+    {
+      "name": "autobridge_registry",
+      "partitionKey": "profileId",
+      "sortKey": "version",
+      "keyTypes": {
+        "profileId": "S",
+        "version": "N"
+      },
+      "ttlAttribute": null,
+      "globalSecondaryIndexes": []
+    },
+    {
+      "name": "autobridge_tests",
+      "partitionKey": "scope",
+      "sortKey": "metric",
+      "keyTypes": {
+        "scope": "S",
+        "metric": "S"
+      },
+      "ttlAttribute": null,
+      "globalSecondaryIndexes": [],
+      "attributes": {
+        "report": "metric = report#{jobId} 항목의 TestSummary.reports 한 줄 — scope all과 그 jobId 두 곳 (AI finish 단계, v1.6)"
+      }
+    },
+    {
+      "name": "autobridge_regression",
+      "partitionKey": "site",
+      "sortKey": "ts",
+      "keyTypes": {
+        "site": "S",
+        "ts": "S"
+      },
+      "ttlAttribute": "ttl",
+      "globalSecondaryIndexes": []
+    },
+    {
+      "name": "autobridge_users",
+      "partitionKey": "googleSub",
+      "sortKey": null,
+      "keyTypes": {
+        "googleSub": "S",
+        "userId": "S"
+      },
+      "ttlAttribute": null,
+      "globalSecondaryIndexes": [
+        {
+          "name": "byUserId",
+          "partitionKey": "userId",
+          "sortKey": null
+        }
+      ]
+    },
+    {
+      "name": "autobridge_idempotency",
+      "partitionKey": "pk",
+      "sortKey": null,
+      "keyTypes": {
+        "pk": "S"
+      },
+      "ttlAttribute": "ttl",
+      "globalSecondaryIndexes": []
+    }
+  ]
+}

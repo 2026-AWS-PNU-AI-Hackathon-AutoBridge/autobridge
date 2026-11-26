@@ -1,0 +1,5 @@
+# 생성물 · 잠금 파일 · 문서는 형식을 맞추지 않음 (문서는 사람이 쓴 그대로)
+cdk.out/
+node_modules/
+package-lock.json
+*.md

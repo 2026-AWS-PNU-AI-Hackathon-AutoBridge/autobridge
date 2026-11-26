@@ -1,0 +1,40 @@
+# .github/ISSUE_TEMPLATE/contract-change.yml — docs/contracts/ 변경 제안 (영역 라벨 area:infra)
+name: 계약 변경 제안
+description: API · 모델 · 메시지 · 테이블을 바꾸자는 제안
+title: "contract: "
+labels: ["contract-change", "type:chore"]
+projects: ["2026-AWS-PNU-AI-Hackathon-AutoBridge/1"]
+body:
+  - type: textarea
+    id: change
+    attributes:
+      label: 바꿀 내용
+      description: API ID · 모델 · 칸 · 전/후 JSON
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 종류
+      options: [추가 — 선택 칸 · 새 API (contract-v1.x), 변경 · 삭제 — 깨지는 변경 (contract-v2.0)]
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 이유
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: 영향받는 부분 · 코드
+      description: 바꿔야 하는 화면 · 서버 · AI 부분
+  - type: checkboxes
+    id: agree
+    attributes:
+      label: 합의 (추가는 상대 팀 1곳, 깨지는 변경은 세 팀 모두)
+      options:
+        - label: frontend 확인
+        - label: backend 확인
+        - label: ai 확인

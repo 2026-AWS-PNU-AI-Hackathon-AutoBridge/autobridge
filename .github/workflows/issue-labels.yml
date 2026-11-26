@@ -1,0 +1,39 @@
+# 이슈 양식 값 → 라벨 · 담당자
+# 영역 라벨 area:<부분>은 "받는 팀" 칸 → 제목의 type(area) → 제목이 contract: 이면 infra 순서로 정한다.
+name: issue-labels
+on:
+  issues:
+    types: [opened, edited]
+permissions:
+  issues: write
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 양식 값 → 라벨 · 담당자
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.issue.body }}
+          TITLE: ${{ github.event.issue.title }}
+          NUM: ${{ github.event.issue.number }}
+        run: |
+          field() {  # 양식 본문의 "### 제목" 다음 첫 줄
+            printf '%s\n' "$BODY" | awk -v h="### $1" '$0 == h {f = 1; next} /^### / {f = 0} f && NF {print; exit}'
+          }
+          ok() { [ -n "$1" ] && [ "$1" != "_No response_" ]; }
+          labels=()
+          area=$(field '받는 팀')
+          if ! ok "$area"; then
+            area=$(printf '%s' "$TITLE" | sed -nE 's/.*[a-z]+\((frontend|backend|ai|infra)\)!?:.*/\1/p')
+          fi
+          if ! ok "$area"; then case "$TITLE" in contract:*) area=infra ;; esac; fi
+          if ok "$area"; then labels+=("area:$area"); fi
+          v=$(field 종류);          if ok "$v"; then labels+=("type:$v"); fi
+          v=$(field 등급);          if ok "$v"; then labels+=("prio:$v"); fi
+          v=$(field '요청하는 팀');  if ok "$v"; then labels+=("from:$v"); fi
+          if printf '%s\n' "$BODY" | grep -q '^- \[[xX]\] 계약과 관련된 작업'; then labels+=("contract"); fi
+          if [ "${#labels[@]}" -gt 0 ]; then
+            gh issue edit "$NUM" -R "$GITHUB_REPOSITORY" --add-label "$(IFS=,; echo "${labels[*]}")"
+          fi
+          v=$(field 담당)                   # GitHub 아이디
+          if ok "$v"; then gh issue edit "$NUM" -R "$GITHUB_REPOSITORY" --add-assignee "$v"; fi

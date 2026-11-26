@@ -1,0 +1,428 @@
+{
+  "$comment": "제어 쓰기 허용 목록의 공용 판정 사례. 기준 구현은 backend control/AllowList.java이고, backend AllowListTest와 ai(게이트웨이 control.allowed) 시험이 같은 사례로 같은 결과를 내야 한다. profile은 ProfileDoc의 points만, command는 CommandDesired.command 모양이다.",
+  "cases": [
+    {
+      "name": "쓰기 포인트 · 지원 칸 · 켜기 → 허용",
+      "profile": {
+        "profileId": "prof_case",
+        "version": 1,
+        "points": [
+          {
+            "pointId": "max_demand_w_reset",
+            "labelKo": "MAX DEMAND W RESET",
+            "kind": "control",
+            "unit": "",
+            "access": "write",
+            "source": {
+              "fc": 5,
+              "register": 1101,
+              "address": 1100,
+              "count": 1,
+              "type": "coil",
+              "wordOrder": "big"
+            },
+            "evidence": {
+              "page": 1,
+              "row": 16,
+              "text": "1101 MAX DEMAND W RESET"
+            }
+          }
+        ]
+      },
+      "command": {
+        "name": "MAX DEMAND W RESET",
+        "register": 1101,
+        "address": 1100,
+        "fc": 5,
+        "value": 65280
+      },
+      "allowed": true
+    },
+    {
+      "name": "끄기 값(0)은 거절",
+      "profile": {
+        "profileId": "prof_case",
+        "version": 1,
+        "points": [
+          {
+            "pointId": "max_demand_w_reset",
+            "labelKo": "MAX DEMAND W RESET",
+            "kind": "control",
+            "unit": "",
+            "access": "write",
+            "source": {
+              "fc": 5,
+              "register": 1101,
+              "address": 1100,
+              "count": 1,
+              "type": "coil",
+              "wordOrder": "big"
+            },
+            "evidence": {
+              "page": 1,
+              "row": 16,
+              "text": "1101 MAX DEMAND W RESET"
+            }
+          }
+        ]
+      },
+      "command": {
+        "name": "MAX DEMAND W RESET",
+        "register": 1101,
+        "address": 1100,
+        "fc": 5,
+        "value": 0
+      },
+      "allowed": false
+    },
+    {
+      "name": "5번 명령이 아니면 거절",
+      "profile": {
+        "profileId": "prof_case",
+        "version": 1,
+        "points": [
+          {
+            "pointId": "max_demand_w_reset",
+            "labelKo": "MAX DEMAND W RESET",
+            "kind": "control",
+            "unit": "",
+            "access": "write",
+            "source": {
+              "fc": 5,
+              "register": 1101,
+              "address": 1100,
+              "count": 1,
+              "type": "coil",
+              "wordOrder": "big"
+            },
+            "evidence": {
+              "page": 1,
+              "row": 16,
+              "text": "1101 MAX DEMAND W RESET"
+            }
+          }
+        ]
+      },
+      "command": {
+        "name": "MAX DEMAND W RESET",
+        "register": 1101,
+        "address": 1100,
+        "fc": 6,
+        "value": 65280
+      },
+      "allowed": false
+    },
+    {
+      "name": "프로파일에 없는 칸은 거절",
+      "profile": {
+        "profileId": "prof_case",
+        "version": 1,
+        "points": [
+          {
+            "pointId": "max_demand_w_reset",
+            "labelKo": "MAX DEMAND W RESET",
+            "kind": "control",
+            "unit": "",
+            "access": "write",
+            "source": {
+              "fc": 5,
+              "register": 1101,
+              "address": 1100,
+              "count": 1,
+              "type": "coil",
+              "wordOrder": "big"
+            },
+            "evidence": {
+              "page": 1,
+              "row": 16,
+              "text": "1101 MAX DEMAND W RESET"
+            }
+          }
+        ]
+      },
+      "command": {
+        "name": "MAX DEMAND W RESET",
+        "register": 1201,
+        "address": 1200,
+        "fc": 5,
+        "value": 65280
+      },
+      "allowed": false
+    },
+    {
+      "name": "register가 다르면 거절",
+      "profile": {
+        "profileId": "prof_case",
+        "version": 1,
+        "points": [
+          {
+            "pointId": "max_demand_w_reset",
+            "labelKo": "MAX DEMAND W RESET",
+            "kind": "control",
+            "unit": "",
+            "access": "write",
+            "source": {
+              "fc": 5,
+              "register": 1101,
+              "address": 1100,
+              "count": 1,
+              "type": "coil",
+              "wordOrder": "big"
+            },
+            "evidence": {
+              "page": 1,
+              "row": 16,
+              "text": "1101 MAX DEMAND W RESET"
+            }
+          }
+        ]
+      },
+      "command": {
+        "name": "MAX DEMAND W RESET",
+        "register": 1105,
+        "address": 1100,
+        "fc": 5,
+        "value": 65280
+      },
+      "allowed": false
+    },
+    {
+      "name": "읽기 전용 포인트는 거절",
+      "profile": {
+        "profileId": "prof_case",
+        "version": 1,
+        "points": [
+          {
+            "pointId": "max_demand_w_reset",
+            "labelKo": "MAX DEMAND W RESET",
+            "kind": "control",
+            "unit": "",
+            "access": "read",
+            "source": {
+              "fc": 5,
+              "register": 1101,
+              "address": 1100,
+              "count": 1,
+              "type": "coil",
+              "wordOrder": "big"
+            },
+            "evidence": {
+              "page": 1,
+              "row": 16,
+              "text": "1101 MAX DEMAND W RESET"
+            }
+          }
+        ]
+      },
+      "command": {
+        "name": "MAX DEMAND W RESET",
+        "register": 1101,
+        "address": 1100,
+        "fc": 5,
+        "value": 65280
+      },
+      "allowed": false
+    },
+    {
+      "name": "쓰기 포인트가 없는 프로파일은 거절",
+      "profile": {
+        "profileId": "prof_case",
+        "version": 1,
+        "points": []
+      },
+      "command": {
+        "name": "MAX DEMAND W RESET",
+        "register": 1101,
+        "address": 1100,
+        "fc": 5,
+        "value": 65280
+      },
+      "allowed": false
+    },
+    {
+      "name": "지원하지 않는 칸(1100 밖)은 거절",
+      "profile": {
+        "profileId": "prof_case",
+        "version": 1,
+        "points": [
+          {
+            "pointId": "demand_clear",
+            "labelKo": "DEMAND CLEAR",
+            "kind": "control",
+            "unit": "",
+            "access": "write",
+            "source": {
+              "fc": 5,
+              "register": 501,
+              "address": 500,
+              "count": 1,
+              "type": "coil",
+              "wordOrder": "big"
+            },
+            "evidence": {
+              "page": 1,
+              "row": 16,
+              "text": "501 DEMAND CLEAR"
+            }
+          }
+        ]
+      },
+      "command": {
+        "name": "DEMAND CLEAR",
+        "register": 501,
+        "address": 500,
+        "fc": 5,
+        "value": 65280
+      },
+      "allowed": false
+    },
+    {
+      "name": "요청 이름이 Wh RESET이면 거절 (공백 · 대소문자 무시)",
+      "profile": {
+        "profileId": "prof_case",
+        "version": 1,
+        "points": [
+          {
+            "pointId": "clear",
+            "labelKo": "CLEAR",
+            "kind": "control",
+            "unit": "",
+            "access": "write",
+            "source": {
+              "fc": 5,
+              "register": 1101,
+              "address": 1100,
+              "count": 1,
+              "type": "coil",
+              "wordOrder": "big"
+            },
+            "evidence": {
+              "page": 1,
+              "row": 16,
+              "text": "1101 CLEAR"
+            }
+          }
+        ]
+      },
+      "command": {
+        "name": "Wh  RESET",
+        "register": 1101,
+        "address": 1100,
+        "fc": 5,
+        "value": 65280
+      },
+      "allowed": false
+    },
+    {
+      "name": "포인트 이름이 wh_reset이면 거절 (밑줄 무시)",
+      "profile": {
+        "profileId": "prof_case",
+        "version": 1,
+        "points": [
+          {
+            "pointId": "energy_clear",
+            "labelKo": "wh_reset",
+            "kind": "control",
+            "unit": "",
+            "access": "write",
+            "source": {
+              "fc": 5,
+              "register": 1101,
+              "address": 1100,
+              "count": 1,
+              "type": "coil",
+              "wordOrder": "big"
+            },
+            "evidence": {
+              "page": 1,
+              "row": 16,
+              "text": "1101 wh_reset"
+            }
+          }
+        ]
+      },
+      "command": {
+        "name": "MONTHLY CLEAR",
+        "register": 1101,
+        "address": 1100,
+        "fc": 5,
+        "value": 65280
+      },
+      "allowed": false
+    },
+    {
+      "name": "근거 글에 WH RESET이 있으면 거절",
+      "profile": {
+        "profileId": "prof_case",
+        "version": 1,
+        "points": [
+          {
+            "pointId": "clear",
+            "labelKo": "CLEAR",
+            "kind": "control",
+            "unit": "",
+            "access": "write",
+            "source": {
+              "fc": 5,
+              "register": 1101,
+              "address": 1100,
+              "count": 1,
+              "type": "coil",
+              "wordOrder": "big"
+            },
+            "evidence": {
+              "page": 1,
+              "row": 16,
+              "text": "1101 1100 WH RESET"
+            }
+          }
+        ]
+      },
+      "command": {
+        "name": "CLEAR",
+        "register": 1101,
+        "address": 1100,
+        "fc": 5,
+        "value": 65280
+      },
+      "allowed": false
+    },
+    {
+      "name": "Wh RESET 코일(0)은 거절",
+      "profile": {
+        "profileId": "prof_case",
+        "version": 1,
+        "points": [
+          {
+            "pointId": "clear",
+            "labelKo": "CLEAR",
+            "kind": "control",
+            "unit": "",
+            "access": "write",
+            "source": {
+              "fc": 5,
+              "register": 1,
+              "address": 0,
+              "count": 1,
+              "type": "coil",
+              "wordOrder": "big"
+            },
+            "evidence": {
+              "page": 1,
+              "row": 16,
+              "text": "1 CLEAR"
+            }
+          }
+        ]
+      },
+      "command": {
+        "name": "CLEAR",
+        "register": 1,
+        "address": 0,
+        "fc": 5,
+        "value": 65280
+      },
+      "allowed": false
+    }
+  ]
+}

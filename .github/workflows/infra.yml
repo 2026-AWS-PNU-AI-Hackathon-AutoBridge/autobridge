@@ -1,0 +1,352 @@
+# infra/ · docs/contracts/ 검사 → (main) 배포 → 스모크 → 기록 · 롤백. ci.yml이 부름 (docs/infra/ci-cd.md)
+name: infra
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: 검사 · 배포할 커밋 SHA (수동 롤백이면 그 커밋)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  REF: ${{ inputs.ref || github.sha }}
+
+jobs:
+  contracts:
+    name: 계약 파일 검사
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.REF }}
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: infra/requirements-contract.txt
+      - run: pip install -r requirements-contract.txt
+      - name: 예시 JSON이 모델을 통과 · 테이블 정의 형식 (docs/contracts/)
+        run: python scripts/validate_contracts.py
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: infra/.nvmrc
+          cache: npm
+          cache-dependency-path: infra/package-lock.json
+      - run: npm ci
+      - name: OpenAPI 문법 · 규칙 (설정 infra/redocly.yaml)
+        run: npx redocly lint ../docs/contracts/openapi.public.json ../docs/contracts/openapi.internal.json
+      - name: 마지막 계약 태그(없으면 PR base)와 비교 — 깨지는 변경이면 contract-change 라벨 필요
+        if: github.event_name == 'pull_request'
+        working-directory: .
+        env:
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # 판 번호가 가장 큰 계약 태그 (HEAD에서 닿지 않는 main의 태그도 봄). 태그가 없으면 PR base 커밋
+          BASE_REF=$(git tag -l 'contract-v*' --sort=-v:refname | head -1)
+          if [ -z "$BASE_REF" ]; then BASE_REF="$BASE_SHA"; echo "::notice::계약 태그가 없어 PR base와 비교"; fi
+          echo "기준 $BASE_REF"
+          for f in openapi.public.json openapi.internal.json; do
+            git show "$BASE_REF:docs/contracts/$f" > "/tmp/base-$f"
+            rc=0; docker run --rm -v /tmp:/b -v "$PWD:/w" tufin/oasdiff:v1.39.0 breaking "/b/base-$f" "/w/docs/contracts/$f" --fail-on ERR || rc=$?
+            [ "$rc" = 0 ] && continue   # 0 변경 없음 · 1 깨지는 변경 · 그 밖 실행 오류(라벨과 상관없이 실패)
+            [ "$rc" = 1 ] || { echo "::error::$f oasdiff 실행 오류 (종료 코드 $rc)"; exit 1; }
+            case ",$LABELS," in
+              *,contract-change,*) echo "::warning::$f 깨지는 변경을 contract-change 라벨로 허용 — 판은 docs/contracts/README.md 판 규칙대로" ;;
+              *) echo "::error::$f 깨지는 변경은 contract-change 이슈 합의 뒤 라벨을 붙여야 합니다"; exit 1 ;;
+            esac
+          done
+  cdk:
+    name: CDK 검사 (타입 · 규칙 · 합성 · 시험)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.REF }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: infra/.nvmrc
+          cache: npm
+          cache-dependency-path: infra/package-lock.json
+      - run: npm ci
+      - name: 타입 · eslint · prettier
+        run: npm run typecheck && npm run lint
+      - name: 합성 + cdk-nag (AwsSolutions 오류 수준이면 실패, 경고는 표시만)
+        run: npx cdk synth --quiet
+      - name: 자원 시험 (assertions)
+        run: npx jest
+  plan:
+    name: 변경 미리보기 (cdk diff → PR 댓글 · 보안 변경 확인)
+    needs: [cdk]
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    defaults:
+      run:
+        working-directory: infra
+    env:
+      # 계획 역할을 쓸 수 있는 PR(같은 레포 · Dependabot 아님 · 역할 있음)은 배포된 스택과, 그 밖은 base 커밋 합성 결과와 비교
+      ONLINE: ${{ vars.INFRA_PLAN_ROLE_ARN != '' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: infra/.nvmrc
+          cache: npm
+          cache-dependency-path: infra/package-lock.json
+      - run: npm ci
+      - name: head · base 커밋 합성 (자격 증명 없이)
+        run: |
+          # base 커밋에 CDK 앱이 없으면 빈 기준 = 모든 스택이 추가로 보임
+          npx cdk synth --quiet -o cdk.out.head && mkdir -p cdk.out.base && git worktree add -q "$RUNNER_TEMP/base" "$BASE_SHA"
+          if [ -f "$RUNNER_TEMP/base/infra/cdk.json" ]; then
+            (cd "$RUNNER_TEMP/base/infra" && npm ci && npx cdk synth --quiet -o "$GITHUB_WORKSPACE/infra/cdk.out.base")
+          else
+            echo "::notice::base 커밋에 infra/cdk.json 없음 — 빈 기준과 비교"
+          fi
+      - if: env.ONLINE == 'true'
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ vars.INFRA_PLAN_ROLE_ARN }}
+          aws-region: ap-northeast-2
+      - name: cdk diff — 배포된 스택과 비교 (계획 역할)
+        if: env.ONLINE == 'true'
+        run: |
+          TAGS_RAW=$(bash scripts/image-tags.sh) || { echo "::error::이미지 태그 조회 실패"; exit 1; }
+          mapfile -t TAGS <<< "$TAGS_RAW"
+          if ! npx cdk diff --method=template --no-color "${TAGS[@]}" > diff.txt 2>&1; then   # --fail 없음: 0이 아니면 실행 오류
+            cat diff.txt; echo "::error::cdk diff 실행 실패"; exit 1
+          fi
+      - name: cdk diff — base 커밋 합성 결과와 비교 (자격 증명 없이)
+        if: env.ONLINE != 'true'
+        run: |
+          echo '{}' > "$RUNNER_TEMP/empty.json"
+          for st in $(npx cdk ls --app cdk.out.head); do   # base에 없는 스택은 빈 템플릿과 비교 (모두 추가로 보임)
+            base="cdk.out.base/$st.template.json"; [ -f "$base" ] || base="$RUNNER_TEMP/empty.json"
+            npx cdk diff --app cdk.out.head --template "$base" --no-color "$st" >> diff.txt 2>&1 \
+              || { cat diff.txt; echo "::error::cdk diff 실행 실패 ($st)"; exit 1; }
+          done
+      - name: base에만 있는 스택 = 스택 삭제 (그 자원을 모두 삭제로 기록, 계획 역할 여부와 상관없이)
+        run: |
+          for f in cdk.out.base/*.template.json; do
+            [ -f "$f" ] && [ ! -f "cdk.out.head/${f#cdk.out.base/}" ] || continue
+            echo "스택 삭제: $(basename "$f" .template.json)" >> diff.txt
+            jq -r '.Resources // {} | to_entries[] | "[-] \(.value.Type) \(.key)"' "$f" >> diff.txt
+          done
+      - name: PR 댓글
+        if: env.ONLINE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          { echo '### cdk diff'; echo '```'; head -c 60000 diff.txt; echo '```'; } > comment.md
+          gh pr comment "$PR" -R "$GITHUB_REPOSITORY" --body-file comment.md --edit-last \
+            || gh pr comment "$PR" -R "$GITHUB_REPOSITORY" --body-file comment.md
+      - name: IAM · 보안 그룹 변경이면 security-change 라벨 필요
+        env:
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          [ "$ONLINE" = true ] || cat diff.txt   # 댓글을 못 다는 PR은 로그로 남김
+          if grep -Eq 'IAM Statement Changes|IAM Policy Changes|Security Group Changes|^\[[-+~]\] AWS::(IAM::|EC2::SecurityGroup)' diff.txt; then
+            grep -E '^\[[-+~]\] AWS::(IAM::|EC2::SecurityGroup)' diff.txt || true
+            case ",$LABELS," in
+              *,security-change,*) echo "::warning::보안 변경 포함 — PR 본문의 이유 확인" ;;
+              *) echo "::error::IAM · 보안 그룹이 바뀝니다. PR 본문에 이유를 적고 security-change 라벨을 붙이세요"; exit 1 ;;
+            esac
+          fi
+
+  deploy:
+    needs: [contracts, cdk]
+    # !cancelled() + needs 결과를 직접 본다: GitHub는 건너뛴 앞 job을 연쇄로 넘겨 기본 success()를 거짓으로 만든다
+    if: >-
+      !cancelled() && needs.contracts.result == 'success' && needs.cdk.result == 'success' &&
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.INFRA_DEPLOY_ROLE_ARN != '' &&
+      (vars.DEPLOY_FREEZE != 'true' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment: aws-infra
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      deployed: ${{ steps.cdk.outputs.deployed }}
+      level: ${{ steps.cdk.outputs.level }}
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.REF }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: infra/.nvmrc
+          cache: npm
+          cache-dependency-path: infra/package-lock.json
+      - run: npm ci
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ vars.INFRA_DEPLOY_ROLE_ARN }}
+          aws-region: ap-northeast-2
+      - id: cdk
+        name: cdk deploy (이미지 태그 none인 앱 스택 · 그것에 기대는 스택은 뺌, 실패한 스택은 CloudFormation이 되돌림)
+        run: |
+          TAGS_RAW=$(bash scripts/image-tags.sh)   # 실패하면 여기서 멈춤 (< <(...)는 실패를 넘기지 않음)
+          mapfile -t TAGS <<< "$TAGS_RAW"
+          npx cdk synth --quiet "${TAGS[@]}"
+          targets=$(bash scripts/deploy-targets.sh cdk.out); eval "$targets"   # $deploy · $skip
+          { echo "### cdk deploy"; echo "- 배포: ${deploy}"; echo "- 뺀 스택(이미지 태그 none · 그것에 기댐): ${skip:-없음}"; } >> "$GITHUB_STEP_SUMMARY"
+          read -ra STACKS <<< "$deploy"
+          npx cdk deploy --app cdk.out --exclusively "${STACKS[@]}" --require-approval never --concurrency 3 --outputs-file cdk-outputs.json
+          # 스모크는 배포된 범위만: 전부 → L2, backend까지 → L1, 기본 스택만 → L0
+          if [ -z "$skip" ]; then level=2; elif ! grep -qw AutoBridge-Backend <<< "$skip"; then level=1; else level=0; fi
+          { echo "deployed=true"; echo "level=$level"; } >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cdk-outputs
+          path: infra/cdk-outputs.json
+  smoke:
+    needs: [deploy]
+    if: "!cancelled() && needs.deploy.result == 'success' && needs.deploy.outputs.deployed == 'true'"
+    uses: ./.github/workflows/smoke.yml
+    with:
+      environment: aws-infra
+      level: ${{ fromJSON(needs.deploy.outputs.level) }}
+      aws-role: ${{ vars.INFRA_DEPLOY_ROLE_ARN }}
+    permissions:
+      contents: read
+      id-token: write
+  record:
+    needs: [smoke]
+    if: "!cancelled() && needs.smoke.result == 'success' && needs.smoke.outputs.result == 'pass'"
+    runs-on: ubuntu-latest
+    environment: aws-infra
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ vars.INFRA_DEPLOY_ROLE_ARN }}
+          aws-region: ap-northeast-2
+      - run: aws ssm put-parameter --name /autobridge/infra/deployed-ref --type String --overwrite --value "$REF"
+  rollback:
+    needs: [deploy, smoke]
+    # 자동 롤백: main 푸시에서 배포 실패 · 스모크 검사 실패 · 스모크 job 자체 실패(체크아웃 · 자격 · 시간 초과)
+    if: >-
+      always() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      (needs.deploy.result == 'failure' || needs.smoke.result == 'failure' || needs.smoke.outputs.result == 'fail')
+    runs-on: ubuntu-latest
+    environment: aws-infra
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.REF }}
+          fetch-depth: 0
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ vars.INFRA_DEPLOY_ROLE_ARN }}
+          aws-region: ap-northeast-2
+      - id: base
+        name: 롤백 기준 = 스모크를 통과한 마지막 배포 커밋 (이 레포에 있는 커밋만)
+        run: |
+          ref=$(aws ssm get-parameter --name /autobridge/infra/deployed-ref --query Parameter.Value --output text 2>/dev/null || true)
+          if [ -z "$ref" ] || [ "$ref" = none ] || [ "$ref" = "$REF" ]; then
+            echo "::error::롤백 기준 없음 — docs/infra/operations.md \"수동 복구\""; ref=""
+          elif ! git cat-file -e "$ref^{commit}" 2>/dev/null; then
+            echo "::error::롤백 기준 $ref 가 이 레포에 없음 — docs/infra/operations.md \"수동 복구\""; ref=""
+          fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      - if: steps.base.outputs.ref != ''
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ steps.base.outputs.ref }}
+          path: base
+      - id: app
+        if: steps.base.outputs.ref != ''
+        name: 기준 커밋에 CDK 앱이 있는지
+        working-directory: .
+        run: |
+          if [ -f base/infra/cdk.json ] && [ -f base/infra/package-lock.json ] && [ -f base/infra/.nvmrc ]; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else echo "::error::기준 커밋에 CDK 앱(infra/) 없음 — docs/infra/operations.md \"수동 복구\""; fi
+      - if: steps.app.outputs.ok == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: base/infra/.nvmrc
+      - id: redeploy
+        if: steps.app.outputs.ok == 'true'
+        name: 기준 커밋을 지금 SSM 태그로 다시 배포 (이미지 태그 none인 앱 스택은 deploy와 같이 뺌)
+        run: |
+          TAGS_RAW=$(bash scripts/image-tags.sh)
+          mapfile -t TAGS <<< "$TAGS_RAW"
+          cd "$GITHUB_WORKSPACE/base/infra" && npm ci
+          npx cdk synth --quiet "${TAGS[@]}"
+          targets=$(bash "$GITHUB_WORKSPACE/infra/scripts/deploy-targets.sh" cdk.out); eval "$targets"   # 지금 커밋의 스크립트로 기준 커밋의 합성 결과를 봄
+          { echo "### rollback cdk deploy"; echo "- 배포: ${deploy}"; echo "- 뺀 스택: ${skip:-없음}"; } >> "$GITHUB_STEP_SUMMARY"
+          read -ra STACKS <<< "$deploy"
+          npx cdk deploy --app cdk.out --exclusively "${STACKS[@]}" --require-approval never --concurrency 3
+          echo "done=true" >> "$GITHUB_OUTPUT"
+      - id: left
+        if: steps.redeploy.outputs.done == 'true'
+        name: 실패 릴리스에서 추가한 스택이 남았는지 (자동 삭제하지 않음 — 데이터 보호)
+        run: |
+          set +e
+          if ! new=$(npm ci --silent >/dev/null && npx cdk ls 2>/dev/null) \
+            || ! old=$(cd "$GITHUB_WORKSPACE/base/infra" && npx cdk ls 2>/dev/null); then
+            echo "check=unknown" >> "$GITHUB_OUTPUT"; exit 1
+          fi
+          left=""; check=ok
+          for st in $(comm -23 <(sort <<< "$new") <(sort <<< "$old")); do
+            if out=$(aws cloudformation describe-stacks --stack-name "$st" --query 'Stacks[0].StackStatus' --output text 2>&1); then
+              left="$left $st($out)"
+            elif ! grep -q 'does not exist' <<< "$out"; then check=unknown; echo "$st: $out"; fi
+          done
+          { echo "check=$check"; echo "left=${left# }"; } >> "$GITHUB_OUTPUT"
+          [ "$check" = ok ] && [ -z "$left" ]
+      - name: 버그 이슈 자동 생성
+        if: always()
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ steps.base.outputs.ref }}
+          DONE: ${{ steps.redeploy.outputs.done }}
+          CHECK: ${{ steps.left.outputs.check }}
+          LEFT: ${{ steps.left.outputs.left }}
+          DEPLOY: ${{ needs.deploy.result }}
+          SMOKE: ${{ needs.smoke.result }}
+          SMOKE_RESULT: ${{ needs.smoke.outputs.result }}
+        run: |
+          if [ "$DONE" != true ]; then rb="자동 롤백 못 함 (기준: ${BASE:-없음}) — docs/infra/operations.md \"수동 복구\""
+          elif [ "$CHECK" != ok ]; then rb="기준 커밋 \`$BASE\`로 다시 배포했지만 남은 스택 확인 실패 (미확인) — CloudFormation 콘솔에서 확인"
+          elif [ -n "$LEFT" ]; then rb="부분 복구 — 기준 커밋 \`$BASE\`로 다시 배포했지만 실패 릴리스가 추가한 스택이 남음: $LEFT. 수동 조치: 데이터를 확인 · 백업한 뒤 \`npx cdk destroy <스택>\` (docs/infra/operations.md \"수동 복구\")"
+          else rb="기준 커밋 \`$BASE\`로 다시 배포함"; fi
+          gh issue create -R "$GITHUB_REPOSITORY" --label type:bug --label prio:S --label area:infra \
+            --title "fix(infra): 배포 실패로 자동 롤백 (${REF:0:7})" \
+            --body "$(printf '%s\n' \
+              "- 배포 커밋: \`$REF\` · 배포 job: $DEPLOY · 스모크 job: $SMOKE (결과 ${SMOKE_RESULT:-없음})" \
+              "- 롤백: $rb" \
+              "- 실행 기록: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")"
+          [ "$DONE" = true ] && [ "$CHECK" = ok ] && [ -z "$LEFT" ]   # 롤백 못 함 · 부분 복구 · 미확인이면 job 실패

@@ -1,0 +1,242 @@
+# 우산 워크플로: changes(바뀐 폴더) → rules · ai · backend · frontend · infra 검사 → ci(필수 체크)
+# main(푸시 · 수동 실행)에서는 infra 배포가 끝난 뒤 ai-deploy · backend-deploy · frontend-deploy가 돈다.
+# 부분별 내용은 ai.yml · backend.yml · frontend.yml · infra.yml (on: workflow_call).
+name: ci
+
+on:
+  pull_request:
+    branches: [develop, main] # main = 릴리스 PR(develop → main)도 필수 체크 ci가 돌게
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled] # 제목 · 본문 · 라벨을 바꾸면 다시 검사
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+    inputs:
+      component:
+        description: 다시 배포할 부분 (수동 롤백)
+        type: choice
+        options: [ai, backend, frontend, infra]
+        required: true
+      ref:
+        description: 배포할 커밋 SHA (main에 있는 커밋 — frontend는 releases/<SHA>로 index.html만 전환)
+        required: true
+
+concurrency:
+  # main(푸시 · 수동 실행)은 배포 → 스모크 → 롤백 전체를 한 줄로 세움 — 앞 실행의 롤백이 뒤 배포를 덮지 않게.
+  # 줄에서 밀려 취소된 실행의 변경은 다음 실행이 마지막 성공 실행부터 비교해 함께 배포함(changes job)
+  group: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'deploy-main' || format('ci-{0}', github.event.pull_request.number || github.ref) }}
+  # 새 커밋만 진행 중인 PR 실행을 취소 (라벨 · 제목 · 본문 이벤트가 취소하면 그 실행의 집계 ci가 실패로 남음)
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: 바뀐 폴더
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # 마지막 성공 실행 조회
+    outputs:
+      ai: ${{ steps.diff.outputs.ai }}
+      backend: ${{ steps.diff.outputs.backend }}
+      frontend: ${{ steps.diff.outputs.frontend }}
+      infra: ${{ steps.diff.outputs.infra }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - id: diff
+        name: 바뀐 파일 → 돌릴 부분 (docs/contracts/ · 공용 워크플로가 바뀌면 네 부분 모두)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          COMPONENT: ${{ inputs.component }}
+          REF: ${{ inputs.ref }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          comps="ai backend frontend infra"
+          all=false; picked=""
+          if [ "$EVENT" = workflow_dispatch ]; then
+            # 리뷰 · ci를 거친 커밋만 배포 — main에 합쳐지지 않은 커밋은 거부
+            git merge-base --is-ancestor "$REF" origin/main \
+              || { echo "::error::$REF 는 main에 있는 커밋이 아닙니다"; exit 1; }
+            picked="$COMPONENT"
+          else
+            base=""
+            if [ "$EVENT" = pull_request ]; then
+              base="$PR_BASE"
+            elif [ "$BRANCH" = main ]; then
+              # 마지막으로 성공한 main 푸시 실행부터 — 줄에서 밀려 취소된 실행 · 실패한 배포의 변경도 다시 고름
+              base=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --event push --status success \
+                --limit 1 --json headSha --jq '.[0].headSha // empty')
+            else
+              base="$BEFORE"
+            fi
+            if [ -z "$base" ] || [ "$base" = 0000000000000000000000000000000000000000 ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+              echo "::notice::비교할 커밋이 없음(첫 실행 · 새 브랜치 · 강제 푸시) — 네 부분 모두 실행"; all=true; files=""
+            elif [ "$EVENT" = pull_request ]; then
+              files=$(git diff --name-only "$base"...HEAD)
+            else
+              echo "비교 기준 $base"
+              files=$(git diff --name-only "$base" "$GITHUB_SHA")
+            fi
+            while IFS= read -r f; do
+              [ -n "$f" ] || continue
+              case "$f" in
+                docs/contracts/*) all=true ;;
+                .github/workflows/ai.yml|.github/workflows/backend.yml|.github/workflows/frontend.yml|.github/workflows/infra.yml)
+                  c=${f#.github/workflows/}; picked="$picked ${c%.yml}" ;;
+                .github/workflows/issue-labels.yml|.github/workflows/contract-release.yml) ;;
+                .github/workflows/*) all=true ;;
+                ai/*|backend/*|frontend/*|infra/*) picked="$picked ${f%%/*}" ;;
+              esac
+            done <<< "$files"
+          fi
+          { echo "### 돌릴 부분"; echo; } >> "$GITHUB_STEP_SUMMARY"
+          for c in $comps; do
+            on=false
+            if [ "$all" = true ] || grep -qw "$c" <<< "$picked"; then on=true; fi
+            echo "$c=$on" >> "$GITHUB_OUTPUT"
+            echo "- $c: $on" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+  rules:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/pr-rules.yml
+    with:
+      # 변경 크기에서 빼는 자동 생성 파일 (git diff --numstat 한 줄 = "추가 삭제 경로")
+      generated: '(^|[[:space:]])(docs/contracts/|ai/uv\.lock|ai/src/autobridge_ai/contracts/|infra/package-lock\.json|frontend/pnpm-lock\.yaml|frontend/src/types/schema\.d\.ts)'
+
+  # ---------- 검사 (PR · develop · main 푸시) ----------
+  infra:
+    # infra는 한 워크플로 안에서 검사 → (main) 배포 → 스모크 → 기록 · 롤백까지
+    needs: [changes]
+    if: needs.changes.outputs.infra == 'true'
+    uses: ./.github/workflows/infra.yml
+    with:
+      ref: ${{ inputs.ref || github.sha }}
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+      issues: write
+  ai:
+    needs: [changes]
+    if: needs.changes.outputs.ai == 'true' && github.event_name != 'workflow_dispatch'
+    uses: ./.github/workflows/ai.yml
+    secrets: inherit
+    # 불린 워크플로 안 모든 job(건너뛰는 배포 job 포함)의 권한 합 이상이어야 실행이 시작된다.
+    # 검사 job은 불린 쪽 기본값(contents: read)만 받는다 — scripts/check_workflow_permissions.py
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+  backend:
+    needs: [changes]
+    if: needs.changes.outputs.backend == 'true' && github.event_name != 'workflow_dispatch'
+    uses: ./.github/workflows/backend.yml
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+  frontend:
+    needs: [changes]
+    if: needs.changes.outputs.frontend == 'true' && github.event_name != 'workflow_dispatch'
+    uses: ./.github/workflows/frontend.yml
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+
+  contract-label:
+    name: 규약 맞음 / 틀림 라벨
+    needs: [changes, ai, backend]
+    if: always() && github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'contract')
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: ai · backend 계약 시험 결과 (이번 PR에서 돈 것만)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          AI_ON: ${{ needs.changes.outputs.ai }}
+          AI: ${{ needs.ai.outputs.contract }}
+          BACKEND_ON: ${{ needs.changes.outputs.backend }}
+          BACKEND: ${{ needs.backend.outputs.contract }}
+        run: |
+          ran=0; ok=true
+          if [ "$AI_ON" = true ]; then ran=1; echo "ai 계약 시험: ${AI:-없음}"; [ "$AI" = success ] || ok=false; fi
+          if [ "$BACKEND_ON" = true ]; then ran=1; echo "backend 계약 시험: ${BACKEND:-없음}"; [ "$BACKEND" = success ] || ok=false; fi
+          if [ "$ran" = 0 ]; then echo "::notice::ai · backend가 바뀌지 않아 규약 라벨을 건너뜀"; exit 0; fi
+          if [ "$ok" = true ]; then add='규약:맞음'; del='규약:틀림'; else add='규약:틀림'; del='규약:맞음'; fi
+          gh pr edit "$PR" -R "$GITHUB_REPOSITORY" --add-label "$add" --remove-label "$del" \
+            || gh pr edit "$PR" -R "$GITHUB_REPOSITORY" --add-label "$add"
+
+  ci:
+    name: ci
+    if: always()
+    needs: [changes, rules, infra, ai, backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - name: 모든 검사 통과 확인 (필수 체크 — 실패 · 취소가 하나라도 있으면 실패, 건너뜀은 통과)
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for r in $RESULTS; do [ "$r" = success ] || [ "$r" = skipped ] || exit 1; done
+
+  # ---------- 앱 배포 (main 푸시 · 수동 롤백) — infra 배포가 끝난 뒤, 자기 검사가 통과했을 때만 ----------
+  # !cancelled() + needs 결과를 직접 본다: 건너뛴 앞 job이 기본 success()를 거짓으로 만들기 때문
+  ai-deploy:
+    needs: [changes, infra, ai]
+    if: >-
+      !cancelled() && needs.changes.outputs.ai == 'true' &&
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      (needs.ai.result == 'success' || (github.event_name == 'workflow_dispatch' && needs.ai.result == 'skipped')) &&
+      needs.infra.result != 'failure' && needs.infra.result != 'cancelled'
+    uses: ./.github/workflows/ai.yml
+    with:
+      deploy: true
+      ref: ${{ inputs.ref || github.sha }}
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+  backend-deploy:
+    needs: [changes, infra, backend]
+    if: >-
+      !cancelled() && needs.changes.outputs.backend == 'true' &&
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      (needs.backend.result == 'success' || (github.event_name == 'workflow_dispatch' && needs.backend.result == 'skipped')) &&
+      needs.infra.result != 'failure' && needs.infra.result != 'cancelled'
+    uses: ./.github/workflows/backend.yml
+    with:
+      deploy: true
+      ref: ${{ inputs.ref || github.sha }}
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+  frontend-deploy:
+    needs: [changes, infra, frontend]
+    if: >-
+      !cancelled() && needs.changes.outputs.frontend == 'true' &&
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      (needs.frontend.result == 'success' || (github.event_name == 'workflow_dispatch' && needs.frontend.result == 'skipped')) &&
+      needs.infra.result != 'failure' && needs.infra.result != 'cancelled'
+    uses: ./.github/workflows/frontend.yml
+    with:
+      deploy: true
+      ref: ${{ inputs.ref || github.sha }}
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write

@@ -1,0 +1,16 @@
+# 운영(ECS) — 필수 값은 AwsSettings가 시작할 때 검사한다(빠지면 기동 실패)
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:}
+            client-secret: ${GOOGLE_CLIENT_SECRET:}
+            scope: openid,email,profile
+            redirect-uri: "${AUTOBRIDGE_PUBLIC_URL:}/api/login/oauth2/code/{registrationId}"
+logging:
+  structured:
+    format:
+      # CloudWatch Logs Insights로 거를 수 있게 JSON 한 줄 (MDC requestId가 칸으로 나옴)
+      console: ecs

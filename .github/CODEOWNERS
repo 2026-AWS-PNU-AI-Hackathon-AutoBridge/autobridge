@@ -1,0 +1,11 @@
+# 리뷰 요청 대상 — 합치기 조건은 ci 통과(리뷰 필수 아님, .github/rulesets)
+*                 @2026-AWS-PNU-AI-Hackathon-AutoBridge/team-backend @2026-AWS-PNU-AI-Hackathon-AutoBridge/team-ai
+/frontend/        @2026-AWS-PNU-AI-Hackathon-AutoBridge/team-frontend
+/backend/         @2026-AWS-PNU-AI-Hackathon-AutoBridge/team-backend
+/ai/              @2026-AWS-PNU-AI-Hackathon-AutoBridge/team-ai
+/infra/           @2026-AWS-PNU-AI-Hackathon-AutoBridge/team-backend @2026-AWS-PNU-AI-Hackathon-AutoBridge/team-ai
+/docs/frontend/   @2026-AWS-PNU-AI-Hackathon-AutoBridge/team-frontend
+/docs/backend/    @2026-AWS-PNU-AI-Hackathon-AutoBridge/team-backend
+/docs/ai/         @2026-AWS-PNU-AI-Hackathon-AutoBridge/team-ai
+/docs/infra/      @2026-AWS-PNU-AI-Hackathon-AutoBridge/team-backend @2026-AWS-PNU-AI-Hackathon-AutoBridge/team-ai
+/docs/contracts/  @2026-AWS-PNU-AI-Hackathon-AutoBridge/team-backend @2026-AWS-PNU-AI-Hackathon-AutoBridge/team-ai @2026-AWS-PNU-AI-Hackathon-AutoBridge/team-frontend

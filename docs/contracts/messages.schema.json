@@ -1,0 +1,689 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autobridge.dev/schemas/messages.schema.json",
+  "title": "AutoBridge messages and profile",
+  "$comment": "계약 판 1.8.1 — openapi info.version과 같다 (validate_contracts.py가 확인)",
+  "$defs": {
+    "Telemetry": {
+      "type": "object",
+      "required": [
+        "deviceId",
+        "ts",
+        "tsMs",
+        "volt",
+        "curr",
+        "powerKw",
+        "energyKwh",
+        "pf",
+        "freqHz",
+        "alarms",
+        "status",
+        "profileVersion"
+      ],
+      "properties": {
+        "deviceId": {
+          "type": "string"
+        },
+        "ts": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "tsMs": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "volt": {
+          "type": "number",
+          "format": "double"
+        },
+        "curr": {
+          "type": "number",
+          "format": "double"
+        },
+        "powerKw": {
+          "type": "number",
+          "format": "double"
+        },
+        "energyKwh": {
+          "type": "number",
+          "format": "double"
+        },
+        "pf": {
+          "type": "number",
+          "format": "double"
+        },
+        "freqHz": {
+          "type": "number",
+          "format": "double"
+        },
+        "alarms": {
+          "type": "object",
+          "required": [
+            "pf",
+            "freq",
+            "thd"
+          ],
+          "properties": {
+            "pf": {
+              "type": "boolean"
+            },
+            "freq": {
+              "type": "boolean"
+            },
+            "thd": {
+              "type": "boolean"
+            }
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "out_of_range"
+          ]
+        },
+        "profileVersion": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "ShadowConfigDesired": {
+      "type": "object",
+      "description": "Shadow 'config' desired (Spring → 게이트웨이). 게이트웨이는 적용한 값을 그대로 config reported로 쓴다",
+      "required": [
+        "profileId",
+        "profileVersion",
+        "s3Key",
+        "connection"
+      ],
+      "properties": {
+        "profileId": {
+          "type": "string"
+        },
+        "profileVersion": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "s3Key": {
+          "type": "string",
+          "description": "profiles/{profileId}/v{n}/profile.json"
+        },
+        "connection": {
+          "type": "object",
+          "description": "현장 접속 정보. IoT Shadow는 null 칸을 지우므로 읽는 쪽은 빠진 칸을 null로 채운 뒤 검사한다",
+          "required": [
+            "transport",
+            "host",
+            "port",
+            "slaveId",
+            "baud",
+            "parity",
+            "deviceInstance",
+            "pollMs"
+          ],
+          "properties": {
+            "transport": {
+              "type": "string",
+              "enum": [
+                "modbus_tcp",
+                "modbus_rtu",
+                "bacnet_ip"
+              ],
+              "description": "modbus_tcp | modbus_rtu | bacnet_ip"
+            },
+            "host": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "port": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "slaveId": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "baud": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "parity": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "none | even | odd"
+            },
+            "deviceInstance": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "pollMs": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      }
+    },
+    "ShadowTwinDesired": {
+      "type": "object",
+      "description": "Shadow 'twin' desired (Spring C4 → 가상 미터). 가상 미터만",
+      "required": [
+        "volt",
+        "alarms"
+      ],
+      "properties": {
+        "volt": {
+          "type": "number",
+          "format": "double"
+        },
+        "alarms": {
+          "type": "object",
+          "required": [
+            "pf",
+            "freq",
+            "thd"
+          ],
+          "properties": {
+            "pf": {
+              "type": "boolean"
+            },
+            "freq": {
+              "type": "boolean"
+            },
+            "thd": {
+              "type": "boolean"
+            }
+          }
+        },
+        "alarmBits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "30527번 상태 칸 전체 값 (v1.6). 있으면 alarms보다 우선(alarms는 3 · 4 · 6번 비트와 같게 씀)"
+        },
+        "rampMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600000,
+          "description": "지금 전압에서 volt까지 서서히 바꾸는 시간(ms) (v1.6). 0이면 바로"
+        },
+        "comm": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "no_response",
+            "no_data"
+          ],
+          "description": "가상 미터 통신 상태 (v1.7). normal = 정상, no_response = Modbus 요청에 답하지 않음(게이트웨이 읽기 시간 초과 → 값이 오지 않음), no_data = 답은 하지만 측정 칸을 모두 0으로 보냄. 없으면 normal"
+        }
+      }
+    },
+    "CommandDesired": {
+      "type": "object",
+      "required": [
+        "requestId",
+        "command"
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "command": {
+          "type": "object",
+          "required": [
+            "name",
+            "register",
+            "address",
+            "fc",
+            "value"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "register": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "address": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "fc": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "value": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      }
+    },
+    "CommandReported": {
+      "type": "object",
+      "required": [
+        "requestId",
+        "result",
+        "readback",
+        "at"
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "written",
+            "failed"
+          ]
+        },
+        "readback": {
+          "type": "object",
+          "required": [
+            "maxDemandW"
+          ],
+          "properties": {
+            "maxDemandW": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "PipelineInput": {
+      "type": "object",
+      "required": [
+        "jobId",
+        "entry",
+        "fault",
+        "deviceId"
+      ],
+      "properties": {
+        "jobId": {
+          "type": "string"
+        },
+        "entry": {
+          "type": "string",
+          "enum": [
+            "full",
+            "twin_test",
+            "regression"
+          ]
+        },
+        "fault": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "deviceId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dryRun": {
+          "type": "boolean",
+          "description": "스모크용 — Bedrock · Textract를 부르지 않고 설정 · 권한 · 테이블 읽기만 확인 (없으면 false)"
+        }
+      }
+    },
+    "StepOutput": {
+      "type": "object",
+      "required": [
+        "jobId",
+        "ok",
+        "passed",
+        "attempt"
+      ],
+      "properties": {
+        "jobId": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "attempt": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "ProfileDoc": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "profileId",
+        "version",
+        "sourceDocHash",
+        "device",
+        "connection",
+        "readBlocks",
+        "points",
+        "siteChecks",
+        "createdBy",
+        "createdAt"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "string"
+        },
+        "profileId": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "sourceDocHash": {
+          "type": "string"
+        },
+        "device": {
+          "type": "object",
+          "required": [
+            "vendor",
+            "model",
+            "kind",
+            "docVersion"
+          ],
+          "properties": {
+            "vendor": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "docVersion": {
+              "type": "string"
+            }
+          }
+        },
+        "connection": {
+          "type": "object",
+          "required": [
+            "transport",
+            "host",
+            "port",
+            "slaveId",
+            "baud",
+            "parity",
+            "deviceInstance",
+            "pollMs"
+          ],
+          "properties": {
+            "transport": {
+              "type": "string",
+              "enum": [
+                "modbus_tcp",
+                "modbus_rtu",
+                "bacnet_ip"
+              ]
+            },
+            "host": {
+              "type": "string"
+            },
+            "port": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "slaveId": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "baud": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "parity": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "deviceInstance": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "pollMs": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "readBlocks": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "description": "[시작 주소, 칸 수] 한 번에 읽을 묶음 (최대 124칸). 읽기 명령(fc)은 묶음 안 포인트의 source.fc를 따르고, 서로 다른 fc의 포인트가 같은 주소 범위에 있으면 fc마다 따로 읽는다"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "pointId",
+              "labelKo",
+              "kind",
+              "unit",
+              "source",
+              "transform",
+              "bacnet",
+              "confidence",
+              "evidence",
+              "access",
+              "range"
+            ],
+            "properties": {
+              "pointId": {
+                "type": "string"
+              },
+              "labelKo": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "source": {
+                "type": "object",
+                "required": [
+                  "fc",
+                  "register",
+                  "address",
+                  "count",
+                  "type",
+                  "wordOrder"
+                ],
+                "properties": {
+                  "fc": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "register": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "address": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "wordOrder": {
+                    "type": "string"
+                  }
+                }
+              },
+              "transform": {
+                "type": "object",
+                "required": [
+                  "expr",
+                  "inputs"
+                ],
+                "properties": {
+                  "expr": {
+                    "type": "string"
+                  },
+                  "inputs": {
+                    "type": "object",
+                    "required": [
+                      "giga"
+                    ],
+                    "properties": {
+                      "giga": {
+                        "type": "object",
+                        "required": [
+                          "fc",
+                          "address",
+                          "type"
+                        ],
+                        "properties": {
+                          "fc": {
+                            "type": "integer",
+                            "format": "int32"
+                          },
+                          "address": {
+                            "type": "integer",
+                            "format": "int32"
+                          },
+                          "type": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "bacnet": {
+                "type": "object",
+                "required": [
+                  "objectType",
+                  "instance",
+                  "units"
+                ],
+                "properties": {
+                  "objectType": {
+                    "type": "string"
+                  },
+                  "instance": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "units": {
+                    "type": "string"
+                  }
+                }
+              },
+              "confidence": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "object",
+                "required": [
+                  "page",
+                  "row",
+                  "text"
+                ],
+                "properties": {
+                  "page": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "row": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                }
+              },
+              "access": {
+                "type": "string"
+              },
+              "range": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "format": "double"
+                }
+              },
+              "requires": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "description": "지원 조건 — 예: {\"model\": \"EX\"}이면 EX 모델에서만 읽는 포인트. null이거나 없으면 모든 모델",
+                "required": [
+                  "model"
+                ],
+                "properties": {
+                  "model": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "siteChecks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

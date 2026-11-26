@@ -1,0 +1,54 @@
+# .github/ISSUE_TEMPLATE/request.yml — 다른 팀에 필요한 것 (받는 팀 = 영역 라벨)
+name: 다른 팀 요청
+description: 다른 팀의 기능 · 수정이 필요할 때 — 받는 팀을 고르면 그 영역 라벨이 붙음
+title: "[요청] "
+labels: ["request"]
+projects: ["2026-AWS-PNU-AI-Hackathon-AutoBridge/1"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        등록한 뒤 내 이슈에 `Blocked by #번호`를 적고 `blocked` 라벨을 붙입니다.
+        받은 팀은 받음(담당 지정) · 거절(이유) · 계약 변경으로 넘김 중 하나로 답합니다.
+  - type: dropdown
+    id: to
+    attributes:
+      label: 받는 팀
+      options: [frontend, backend, ai, infra]
+    validations:
+      required: true
+  - type: dropdown
+    id: from
+    attributes:
+      label: 요청하는 팀
+      options: [frontend, backend, ai, infra]
+    validations:
+      required: true
+  - type: input
+    id: blocked
+    attributes:
+      label: 이 요청 때문에 막힌 내 이슈
+      placeholder: '#12'
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: 필요한 것
+      description: API ID · 칸 · 동작 · 예시 요청/응답
+    validations:
+      required: true
+  - type: dropdown
+    id: prio
+    attributes:
+      label: 등급
+      options: [S, A, B]
+    validations:
+      required: true
+  - type: dropdown
+    id: contract-check
+    attributes:
+      label: 계약 변경이 필요한가
+      options: [아니오, 예 — contract-change도 등록함]
+    validations:
+      required: true

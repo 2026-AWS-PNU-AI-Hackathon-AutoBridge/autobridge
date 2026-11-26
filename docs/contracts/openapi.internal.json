@@ -1,0 +1,1123 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AutoBridge internal AI API",
+    "version": "1.8.1"
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/v1/interpret": {
+      "post": {
+        "operationId": "I1",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Interpretation"
+                },
+                "example": {
+                  "docType": "text_pdf",
+                  "pages": 21,
+                  "tableRows": 332,
+                  "wanted": [
+                    {
+                      "pointId": "volt_avg",
+                      "labelKo": "평균 전압",
+                      "unit": "V"
+                    },
+                    {
+                      "pointId": "curr_avg",
+                      "labelKo": "평균 전류",
+                      "unit": "A"
+                    },
+                    {
+                      "pointId": "power_active_total",
+                      "labelKo": "순시 유효전력",
+                      "unit": "kW"
+                    },
+                    {
+                      "pointId": "energy_active_import",
+                      "labelKo": "누적 전력량",
+                      "unit": "kWh"
+                    }
+                  ],
+                  "recommended": [
+                    {
+                      "pointId": "pf_total",
+                      "labelKo": "역률",
+                      "unit": null
+                    },
+                    {
+                      "pointId": "freq",
+                      "labelKo": "주파수",
+                      "unit": "Hz"
+                    }
+                  ],
+                  "question": {
+                    "questionId": "q_volt_kind",
+                    "text": "\"전압\"은 평균 상전압(30001)인가요, 선간전압(30017~)인가요?",
+                    "options": [
+                      {
+                        "value": "volt_avg",
+                        "label": "평균 상전압"
+                      },
+                      {
+                        "value": "volt_ll",
+                        "label": "선간전압 3개"
+                      }
+                    ]
+                  },
+                  "defaults": {
+                    "baud": 38400,
+                    "parity": "none",
+                    "slaveId": 1,
+                    "evidence": {
+                      "page": 1,
+                      "row": null,
+                      "text": "통신 기본값"
+                    }
+                  },
+                  "targetBmsHint": null,
+                  "questions": [
+                    {
+                      "questionId": "q_volt_kind",
+                      "text": "\"전압\"은 평균 상전압(30001)인가요, 선간전압(30017~)인가요?",
+                      "options": [
+                        {
+                          "value": "volt_avg",
+                          "label": "평균 상전압"
+                        },
+                        {
+                          "value": "volt_ll",
+                          "label": "선간전압 3개"
+                        }
+                      ]
+                    },
+                    {
+                      "questionId": "q_target_bms",
+                      "text": "어느 BMS에 연결하나요?",
+                      "options": [
+                        {
+                          "value": "bacnet_ip",
+                          "label": "BACnet/IP"
+                        },
+                        {
+                          "value": "modbus_tcp",
+                          "label": "Modbus TCP"
+                        },
+                        {
+                          "value": "rest",
+                          "label": "REST"
+                        }
+                      ]
+                    }
+                  ],
+                  "candidatePoints": [
+                    {
+                      "pointId": "volt_avg",
+                      "labelKo": "평균 전압",
+                      "unit": "V",
+                      "recommended": true
+                    },
+                    {
+                      "pointId": "curr_avg",
+                      "labelKo": "평균 전류",
+                      "unit": "A",
+                      "recommended": true
+                    },
+                    {
+                      "pointId": "power_active_total",
+                      "labelKo": "순시 유효전력",
+                      "unit": "kW",
+                      "recommended": true
+                    },
+                    {
+                      "pointId": "energy_active_import",
+                      "labelKo": "누적 전력량",
+                      "unit": "kWh",
+                      "recommended": true
+                    },
+                    {
+                      "pointId": "pf_total",
+                      "labelKo": "역률",
+                      "unit": null,
+                      "recommended": true
+                    },
+                    {
+                      "pointId": "freq",
+                      "labelKo": "주파수",
+                      "unit": "Hz",
+                      "recommended": true
+                    },
+                    {
+                      "pointId": "volt_ab",
+                      "labelKo": "AB상 선간전압",
+                      "unit": "V",
+                      "recommended": false
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "internalToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterpretRequest"
+              },
+              "example": {
+                "docKey": "doc_01JD3Q8Z5K6V2M4N7P9R1T3W5X",
+                "request": "3층 분전반 전력미터의 전압, 전류, 순시 전력, 누적 전력량을 BMS에 연결해 줘."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/transcribe": {
+      "post": {
+        "operationId": "I2",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceResult"
+                },
+                "example": {
+                  "text": "3층 분전반 미터 전압이랑 전류 연결해 줘"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "internalToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceRequest"
+              },
+              "example": {
+                "audioKey": "doc_01JD3Q9A1B2C3D4E5F6G7H8J9K"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat": {
+      "post": {
+        "operationId": "I3",
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          }
+        },
+        "security": [
+          {
+            "internalToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatTask"
+              },
+              "example": {
+                "jobId": "job_01JD3U0A2B3C4D5E6F7G8H9J0K",
+                "prompt": "B상 전류는 왜 빠졌어?",
+                "contextJobId": "job_01JD3R0A2B3C4D5E6F7G8H9J0K",
+                "deviceId": null,
+                "screen": "review",
+                "mode": "chat"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/profiles/finalize": {
+      "post": {
+        "operationId": "I4",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinalizeResult"
+                },
+                "example": {
+                  "profileId": "prof_lselectric_gimac1000",
+                  "profileVersion": 1,
+                  "s3Key": "profiles/prof_lselectric_gimac1000/v1/profile.json",
+                  "pointsCount": 41,
+                  "vendor": "LS ELECTRIC",
+                  "model": "GIMAC1000"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "internalToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinalizeRequest"
+              },
+              "example": {
+                "jobId": "job_01JD3R0A2B3C4D5E6F7G8H9J0K",
+                "approver": "engineer-01"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/devices/identify": {
+      "post": {
+        "operationId": "I5",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentifyResult"
+                },
+                "example": {
+                  "vendor": "LS ELECTRIC",
+                  "model": "GIMAC1000",
+                  "version": "virtual-1.0",
+                  "method": "modbus_43",
+                  "candidates": [
+                    {
+                      "profileId": "prof_lselectric_gimac1000",
+                      "version": 1,
+                      "score": 1.0
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "internalToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentifyRequest"
+              },
+              "example": {
+                "connection": {
+                  "transport": "modbus_tcp",
+                  "host": "10.0.3.21",
+                  "port": 5020,
+                  "slaveId": 1,
+                  "baud": null,
+                  "parity": null,
+                  "deviceInstance": null,
+                  "pollMs": 1000
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/devices/quick-test": {
+      "post": {
+        "operationId": "I6",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuickTestResult"
+                },
+                "example": {
+                  "passed": 24,
+                  "total": 24,
+                  "failed": []
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "internalToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuickTestRequest"
+              },
+              "example": {
+                "profileId": "prof_lselectric_gimac1000",
+                "version": 1,
+                "connection": {
+                  "transport": "modbus_tcp",
+                  "host": "10.0.3.21",
+                  "port": 5020,
+                  "slaveId": 1,
+                  "baud": null,
+                  "parity": null,
+                  "deviceInstance": null,
+                  "pollMs": 1000
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/local/pipeline": {
+      "post": {
+        "operationId": "I7",
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          }
+        },
+        "security": [
+          {
+            "internalToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalPipelineRequest"
+              },
+              "example": {
+                "jobId": "job_01JD3R0A2B3C4D5E6F7G8H9J0K",
+                "entry": "full",
+                "fault": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "I8",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                },
+                "example": {
+                  "status": "ok",
+                  "version": "0.1.0",
+                  "contract": "1.8.1"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "code",
+          "requestId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "description": "RFC 9457 Problem Details with application code and request ID"
+      },
+      "InterpretRequest": {
+        "type": "object",
+        "required": [
+          "docKey",
+          "request"
+        ],
+        "properties": {
+          "docKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "request": {
+            "type": "string"
+          }
+        }
+      },
+      "Interpretation": {
+        "type": "object",
+        "required": [
+          "docType",
+          "pages",
+          "tableRows",
+          "wanted",
+          "recommended",
+          "question",
+          "defaults",
+          "targetBmsHint"
+        ],
+        "properties": {
+          "docType": {
+            "type": "string",
+            "enum": [
+              "text_pdf",
+              "scanned_pdf",
+              "excel",
+              "bacnet_list",
+              "unknown"
+            ]
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "tableRows": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "wanted": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "pointId",
+                "labelKo",
+                "unit"
+              ],
+              "properties": {
+                "pointId": {
+                  "type": "string"
+                },
+                "labelKo": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string",
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "recommended": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "pointId",
+                "labelKo",
+                "unit"
+              ],
+              "properties": {
+                "pointId": {
+                  "type": "string"
+                },
+                "labelKo": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string",
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "question": {
+            "type": "object",
+            "required": [
+              "questionId",
+              "text",
+              "options"
+            ],
+            "properties": {
+              "questionId": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "nullable": true
+          },
+          "defaults": {
+            "type": "object",
+            "required": [
+              "baud",
+              "parity",
+              "slaveId",
+              "evidence"
+            ],
+            "properties": {
+              "baud": {
+                "type": "integer",
+                "format": "int32",
+                "nullable": true
+              },
+              "parity": {
+                "type": "string",
+                "nullable": true
+              },
+              "slaveId": {
+                "type": "integer",
+                "format": "int32",
+                "nullable": true
+              },
+              "evidence": {
+                "type": "object",
+                "required": [
+                  "page",
+                  "row",
+                  "text"
+                ],
+                "properties": {
+                  "page": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "row": {
+                    "type": "integer",
+                    "nullable": true
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "nullable": true
+              }
+            },
+            "nullable": true
+          },
+          "targetBmsHint": {
+            "type": "string",
+            "nullable": true
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "questionId",
+                "text",
+                "options"
+              ],
+              "properties": {
+                "questionId": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "value",
+                      "label"
+                    ],
+                    "properties": {
+                      "value": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "description": "되물을 질문 전체 (v1.6, question은 그 첫 번째). 질문 ID: q_volt_kind(전압 종류 — volt_avg 평균 상전압 | volt_ll 선간전압), q_target_bms(대상 BMS — bacnet_ip | modbus_tcp | rest), q_energy_dir(전력량 방향 — import 수전 | export 송전 | both)"
+          },
+          "candidatePoints": {
+            "type": "array",
+            "description": "서버가 고른 후보 포인트 전체 (v1.6). recommended=true는 wanted · recommended에 든 것",
+            "items": {
+              "type": "object",
+              "required": [
+                "pointId",
+                "labelKo",
+                "unit",
+                "recommended"
+              ],
+              "properties": {
+                "pointId": {
+                  "type": "string"
+                },
+                "labelKo": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "recommended": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "VoiceRequest": {
+        "type": "object",
+        "required": [
+          "audioKey"
+        ],
+        "properties": {
+          "audioKey": {
+            "type": "string"
+          }
+        }
+      },
+      "VoiceResult": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "ChatTask": {
+        "type": "object",
+        "required": [
+          "jobId",
+          "prompt",
+          "contextJobId",
+          "deviceId",
+          "screen"
+        ],
+        "properties": {
+          "jobId": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "contextJobId": {
+            "type": "string",
+            "nullable": true
+          },
+          "deviceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "screen": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "diagnosis"
+            ],
+            "nullable": true,
+            "description": "diagnosis = E6 새 진단 (운영 Agent가 진단을 남기지 못하면 코드 진단을 남김). 없거나 null이면 chat (v1.6)"
+          }
+        }
+      },
+      "FinalizeRequest": {
+        "type": "object",
+        "required": [
+          "jobId",
+          "approver"
+        ],
+        "properties": {
+          "jobId": {
+            "type": "string"
+          },
+          "approver": {
+            "type": "string"
+          }
+        }
+      },
+      "FinalizeResult": {
+        "type": "object",
+        "required": [
+          "profileId",
+          "profileVersion",
+          "s3Key",
+          "pointsCount",
+          "vendor",
+          "model"
+        ],
+        "properties": {
+          "profileId": {
+            "type": "string"
+          },
+          "profileVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "s3Key": {
+            "type": "string"
+          },
+          "pointsCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "vendor": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          }
+        }
+      },
+      "IdentifyRequest": {
+        "type": "object",
+        "required": [
+          "connection"
+        ],
+        "properties": {
+          "connection": {
+            "type": "object",
+            "required": [
+              "transport",
+              "host",
+              "port",
+              "slaveId",
+              "baud",
+              "parity",
+              "deviceInstance",
+              "pollMs"
+            ],
+            "properties": {
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "modbus_tcp",
+                  "modbus_rtu",
+                  "bacnet_ip"
+                ]
+              },
+              "host": {
+                "type": "string",
+                "nullable": true
+              },
+              "port": {
+                "type": "integer",
+                "format": "int32",
+                "nullable": true
+              },
+              "slaveId": {
+                "type": "integer",
+                "format": "int32",
+                "nullable": true
+              },
+              "baud": {
+                "type": "integer",
+                "nullable": true
+              },
+              "parity": {
+                "type": "string",
+                "nullable": true
+              },
+              "deviceInstance": {
+                "type": "integer",
+                "nullable": true
+              },
+              "pollMs": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        }
+      },
+      "IdentifyResult": {
+        "type": "object",
+        "required": [
+          "vendor",
+          "model",
+          "version",
+          "method",
+          "candidates"
+        ],
+        "properties": {
+          "vendor": {
+            "type": "string",
+            "nullable": true
+          },
+          "model": {
+            "type": "string",
+            "nullable": true
+          },
+          "version": {
+            "type": "string",
+            "nullable": true
+          },
+          "method": {
+            "type": "string"
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "profileId",
+                "version",
+                "score"
+              ],
+              "properties": {
+                "profileId": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "score": {
+                  "type": "number",
+                  "format": "double"
+                }
+              }
+            }
+          }
+        }
+      },
+      "QuickTestRequest": {
+        "type": "object",
+        "required": [
+          "profileId",
+          "version",
+          "connection"
+        ],
+        "properties": {
+          "profileId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "connection": {
+            "type": "object",
+            "required": [
+              "transport",
+              "host",
+              "port",
+              "slaveId",
+              "baud",
+              "parity",
+              "deviceInstance",
+              "pollMs"
+            ],
+            "properties": {
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "modbus_tcp",
+                  "modbus_rtu",
+                  "bacnet_ip"
+                ]
+              },
+              "host": {
+                "type": "string",
+                "nullable": true
+              },
+              "port": {
+                "type": "integer",
+                "format": "int32",
+                "nullable": true
+              },
+              "slaveId": {
+                "type": "integer",
+                "format": "int32",
+                "nullable": true
+              },
+              "baud": {
+                "type": "integer",
+                "nullable": true
+              },
+              "parity": {
+                "type": "string",
+                "nullable": true
+              },
+              "deviceInstance": {
+                "type": "integer",
+                "nullable": true
+              },
+              "pollMs": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        }
+      },
+      "QuickTestResult": {
+        "type": "object",
+        "required": [
+          "passed",
+          "total",
+          "failed"
+        ],
+        "properties": {
+          "passed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "failed": {
+            "type": "array",
+            "items": {}
+          }
+        }
+      },
+      "LocalPipelineRequest": {
+        "type": "object",
+        "required": [
+          "jobId",
+          "entry",
+          "fault"
+        ],
+        "properties": {
+          "jobId": {
+            "type": "string"
+          },
+          "entry": {
+            "type": "string",
+            "enum": [
+              "full",
+              "twin_test"
+            ]
+          },
+          "fault": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "required": [
+          "status",
+          "version",
+          "contract"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "version": {
+            "type": "string"
+          },
+          "contract": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "internalToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Internal-Token"
+      }
+    }
+  }
+}

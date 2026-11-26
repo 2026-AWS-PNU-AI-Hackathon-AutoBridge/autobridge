@@ -1,0 +1,69 @@
+# 공통 설정 — 기본값은 닫힌 쪽(google 인증 · 빈 필수 값)이다. 로컬 값은 application-local.yml, 운영 검사는 aws 프로필
+server:
+  port: ${PORT:8080}
+  servlet:
+    context-path: /api
+  shutdown: graceful
+spring:
+  lifecycle:
+    # ECS가 SIGTERM 뒤 기다리는 시간(stopTimeout)보다 짧게 — 그 안에 진행 중인 요청을 끝낸다
+    timeout-per-shutdown-phase: 25s
+  mvc:
+    problemdetails:
+      # 계약 Problem(code · requestId)은 ProblemHandler가 만든다
+      enabled: false
+  jackson:
+    default-property-inclusion: always
+    time-zone: UTC
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        # 배포 뒤 스모크 L2 (/api/actuator/health/downstream) — ai-api · 게이트웨이 · DynamoDB · S3 (health.DownstreamHealth)
+        downstream:
+          include: aiApi,edgeGateway,dynamoDb,s3Storage
+  endpoints:
+    web:
+      base-path: /actuator
+logging:
+  pattern:
+    correlation: "[%X{requestId:-}] "
+autobridge:
+  auth-mode: ${AUTOBRIDGE_AUTH_MODE:google}
+  session-key: ${AUTOBRIDGE_SESSION_KEY:}
+  # 쉼표 목록. admin-emails = admin, allowed-emails · allowed-domains = member, 그 밖은 로그인 거절
+  admin-emails: ${AUTOBRIDGE_ADMIN_EMAILS:}
+  allowed-emails: ${AUTOBRIDGE_ALLOWED_EMAILS:}
+  allowed-domains: ${AUTOBRIDGE_ALLOWED_DOMAINS:}
+  public-url: ${AUTOBRIDGE_PUBLIC_URL:}
+  # 입구 프록시(Caddy)가 X-Edge-Secret으로 붙이는 값 — 비어 있으면 검사하지 않음(로컬)
+  edge-secret: ${AUTOBRIDGE_EDGE_SECRET:}
+  bucket: ${AUTOBRIDGE_BUCKET:}
+  table-prefix: ${AUTOBRIDGE_TABLE_PREFIX:autobridge_}
+  dynamodb-endpoint: ${AUTOBRIDGE_DYNAMODB_ENDPOINT:}
+  s3-endpoint: ${AUTOBRIDGE_S3_ENDPOINT:}
+  s3-public-endpoint: ${AUTOBRIDGE_S3_PUBLIC_ENDPOINT:}
+  sfn-pipeline-arn: ${AUTOBRIDGE_SFN_PIPELINE_ARN:}
+  ai-api-url: ${AUTOBRIDGE_AI_API_URL:}
+  internal-token: ${AUTOBRIDGE_INTERNAL_TOKEN:}
+  site: ${AUTOBRIDGE_SITE:main}
+  iot-data-endpoint: ${AUTOBRIDGE_IOT_ENDPOINT:}
+  edge-url: ${AUTOBRIDGE_EDGE_URL:}
+  meter-devices: ${AUTOBRIDGE_METER_DEVICES:}
+  # 메모리 토큰 버킷이라 ECS 작업마다 따로 센다(평소 1개, 배포 중 잠깐 2개). 키는 로그인 사용자 ID, 없으면 클라이언트 IP
+  health:
+    # 하위 서비스 확인 한 항목의 시간 한도
+    timeout: ${AUTOBRIDGE_HEALTH_TIMEOUT:2s}
+  rate-limit:
+    enabled: ${AUTOBRIDGE_RATE_LIMIT_ENABLED:true}
+    # 쓰기(POST · PUT · PATCH · DELETE) 전체
+    write-per-minute: ${AUTOBRIDGE_RATE_LIMIT_WRITE_PER_MINUTE:30}
+    # AI를 부르는 A2 · A3 · A4 · E1 · E6 · C5 — Bedrock 비용
+    ai-per-minute: ${AUTOBRIDGE_RATE_LIMIT_AI_PER_MINUTE:5}
+    ai-per-day: ${AUTOBRIDGE_RATE_LIMIT_AI_PER_DAY:100}
+    # 로그인 시작 · 콜백 · dev-login (IP 기준)
+    login-per-minute: ${AUTOBRIDGE_RATE_LIMIT_LOGIN_PER_MINUTE:10}
+aws:
+  region: ${AWS_REGION:ap-northeast-2}

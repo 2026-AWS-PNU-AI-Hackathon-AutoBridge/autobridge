@@ -1,0 +1,37 @@
+{
+  "gold": "tests/fixtures/gold_gimac1000.csv",
+  "goldSha256": "df865eaabe306b75917345a0dbc1cb8b6fdfa94a6c73386f07d70b9695c9855b",
+  "split": "dev",
+  "models": {
+    "reading": "global.anthropic.claude-haiku-5-5",
+    "interpret": "global.anthropic.claude-sonnet-5-5"
+  },
+  "metrics": {
+    "rows": 20,
+    "fieldAccuracy": 0.9714,
+    "fieldAccuracyCi95": [
+      0.9429,
+      0.9929
+    ],
+    "rowExactRate": 0.8,
+    "rowExactCi95": [
+      0.6,
+      0.95
+    ],
+    "confidentWrong": 0,
+    "yellowRate": 0.6,
+    "yellowHitRate": 0.3333,
+    "missingRows": 0,
+    "fabricatedRows": null,
+    "duplicateRows": 0,
+    "perField": {
+      "address": 0.95,
+      "fc": 1.0,
+      "count": 0.95,
+      "type": 1.0,
+      "scale": 0.95,
+      "unit": 0.95,
+      "pointId": 1.0
+    }
+  }
+}

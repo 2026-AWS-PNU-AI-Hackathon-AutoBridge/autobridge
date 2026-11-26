@@ -1,0 +1,4 @@
+Object Name,Object Type,Object Instance,Units,Description
+PM01_Voltage_Avg,analog-input,1,volts,Average voltage
+PM01_Current_Avg,analog-input,2,amperes,Average current
+PM01_Energy,accumulator,3,kilowatt-hours,Active energy import

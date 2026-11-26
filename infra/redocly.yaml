@@ -1,0 +1,7 @@
+# 계약 lint (npx redocly lint ../docs/contracts/openapi.public.json ../docs/contracts/openapi.internal.json)
+extends:
+  - recommended
+rules:
+  # 지금 계약이 맞추지 못한 규칙 — 경고로만 표시
+  operation-summary: warn # internal API 8개에 summary 없음
+  security-defined: warn # G1 /v1/me · I8 /health에 security 미표기

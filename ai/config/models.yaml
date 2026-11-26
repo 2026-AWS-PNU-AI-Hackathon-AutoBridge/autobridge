@@ -1,0 +1,20 @@
+# 모델 ID · 추론 설정의 원본 (docs/ai/configuration.md). 코드는 이 파일만 읽고, 환경 변수로 바꾸지 않는다.
+# temperature는 넣지 않는다 — 이 모델들은 기본값이 아닌 temperature를 거절한다.
+# price(USD / 100만 토큰)는 호출 로그의 비용 추정용이다. 원본: config/pricing.json (Bedrock 가격표, date 칸이 기준일)
+# 이 파일을 바꾸는 PR은 CI 정확도 회귀 job이 개발용 정답표로 채점한다.
+reading: # 쪽 묶음별 표 읽기
+  model_id: global.anthropic.claude-haiku-5-5
+  # 매뉴얼 1쪽 출력이 7~9천 토큰이라 8192면 잘린다
+  max_tokens: 16384
+  # PDF 표를 옮겨 적는 일 — 기본(adaptive) 생각은 출력 토큰을 약 3배로 늘리고 옮긴 글은 같음 (Rootech 2쪽 1.07만 → 0.36만).
+  # Excel 열 의미 정하기는 판단이라 이 설정을 쓰지 않음 (core/parse_excel)
+  thinking: disabled
+  price: { input: 0.10, output: 0.50 }
+interpret: # 해석 (표준화 · 요청 이해)
+  model_id: global.anthropic.claude-sonnet-5-5
+  max_tokens: 4096
+  price: { input: 2.00, output: 10.00 }
+agent: # 수리 · 운영 Agent
+  model_id: global.anthropic.claude-sonnet-5-5
+  max_tokens: 4096
+  price: { input: 2.00, output: 10.00 }

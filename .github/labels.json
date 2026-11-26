@@ -1,0 +1,132 @@
+[
+  {
+    "name": "type:feature",
+    "color": "1f6feb",
+    "description": "기능"
+  },
+  {
+    "name": "type:bug",
+    "color": "d73a4a",
+    "description": "버그"
+  },
+  {
+    "name": "type:chore",
+    "color": "6e7781",
+    "description": "설정 · 잡무"
+  },
+  {
+    "name": "type:test",
+    "color": "8250df",
+    "description": "시험"
+  },
+  {
+    "name": "type:docs",
+    "color": "0e8a16",
+    "description": "문서"
+  },
+  {
+    "name": "type:refactor",
+    "color": "6e7781",
+    "description": "구조 개선"
+  },
+  {
+    "name": "type:ci",
+    "color": "6e7781",
+    "description": "CI/CD"
+  },
+  {
+    "name": "area:frontend",
+    "color": "0052cc",
+    "description": "frontend 부분 (frontend/)"
+  },
+  {
+    "name": "area:backend",
+    "color": "0052cc",
+    "description": "backend 부분 (backend/)"
+  },
+  {
+    "name": "area:ai",
+    "color": "0052cc",
+    "description": "ai 부분 (ai/)"
+  },
+  {
+    "name": "area:infra",
+    "color": "0052cc",
+    "description": "infra 부분 (infra/ · docs/contracts/)"
+  },
+  {
+    "name": "prio:S",
+    "color": "b60205",
+    "description": "중요도 S — 핵심 흐름"
+  },
+  {
+    "name": "prio:A",
+    "color": "d93f0b",
+    "description": "중요도 A — 확장"
+  },
+  {
+    "name": "prio:B",
+    "color": "fbca04",
+    "description": "중요도 B — 부가"
+  },
+  {
+    "name": "contract",
+    "color": "fbca04",
+    "description": "API 계약 관련 — 규약 맞음 / 틀림 판정 대상"
+  },
+  {
+    "name": "contract-change",
+    "color": "e99695",
+    "description": "계약 변경 제안 (docs/contracts/)"
+  },
+  {
+    "name": "규약:맞음",
+    "color": "0e8a16",
+    "description": "계약 시험 통과 (CI가 붙임)"
+  },
+  {
+    "name": "규약:틀림",
+    "color": "d73a4a",
+    "description": "계약 시험 실패 (CI가 붙임)"
+  },
+  {
+    "name": "request",
+    "color": "c5def5",
+    "description": "다른 팀의 요청"
+  },
+  {
+    "name": "from:frontend",
+    "color": "bfdadc",
+    "description": "요청한 팀: frontend"
+  },
+  {
+    "name": "from:backend",
+    "color": "bfdadc",
+    "description": "요청한 팀: backend"
+  },
+  {
+    "name": "from:ai",
+    "color": "bfdadc",
+    "description": "요청한 팀: ai"
+  },
+  {
+    "name": "from:infra",
+    "color": "bfdadc",
+    "description": "요청한 팀: infra"
+  },
+  {
+    "name": "blocked",
+    "color": "000000",
+    "description": "다른 팀 이슈를 기다림"
+  },
+  {
+    "name": "security-change",
+    "color": "b60205",
+    "description": "IAM · 보안 그룹을 바꾸는 infra PR (CI가 요구)"
+  },
+  {
+    "name": "dependencies",
+    "color": "0366d6",
+    "description": "Dependabot 의존성 갱신"
+  }
+]

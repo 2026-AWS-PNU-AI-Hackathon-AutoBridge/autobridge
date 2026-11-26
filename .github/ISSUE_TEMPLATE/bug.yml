@@ -1,0 +1,57 @@
+# .github/ISSUE_TEMPLATE/bug.yml — 동작이 계약 · 완료 기준과 다를 때
+name: 버그
+description: 동작이 계약 · 완료 기준과 다를 때 (제목의 (area) = 고칠 부분)
+title: "fix(frontend): "
+labels: ["type:bug"]
+projects: ["2026-AWS-PNU-AI-Hackathon-AutoBridge/1"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        제목의 `fix(area)`에서 area(frontend · backend · ai · infra)를 고칠 부분으로 바꾸세요 — 영역 라벨이 여기서 붙습니다.
+        이 이슈를 닫는 PR 제목은 `fix(area): 설명 [#이슈번호]`, 브랜치는 `fix/이슈번호-짧은이름`입니다.
+  - type: dropdown
+    id: prio
+    attributes:
+      label: 등급
+      description: S = 시연 흐름이 막힘, A = 기능 하나가 틀림, B = 표시 · 사소함
+      options: [S, A, B]
+    validations:
+      required: true
+  - type: dropdown
+    id: env
+    attributes:
+      label: 어디서
+      options: [로컬 통합 (compose), AWS (공개 주소), CI]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 기대한 것 vs 실제
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 다시 만드는 법
+      description: 순서대로. API면 요청 · 응답 본문
+    validations:
+      required: true
+  - type: input
+    id: request-id
+    attributes:
+      label: X-Request-Id
+      description: 응답 헤더 또는 Problem의 requestId — 로그를 바로 찾습니다
+  - type: textarea
+    id: logs
+    attributes:
+      label: 로그
+      render: shell
+  - type: dropdown
+    id: contract-check
+    attributes:
+      label: 계약과 비교
+      options: [규약 틀림 — 계약대로 동작하지 않음, 계약이 애매함 — contract-change 필요, 계약과 무관]
+    validations:
+      required: true

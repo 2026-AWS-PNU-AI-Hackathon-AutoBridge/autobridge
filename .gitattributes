@@ -1,0 +1,27 @@
+# 줄 끝은 저장소에 LF로 둔다 (Windows에서 받아도 셸 스크립트 · 컨테이너가 깨지지 않게)
+* text=auto eol=lf
+
+# Windows 실행 파일은 CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 바이너리
+*.png binary
+*.jar binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.xlsx binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.glb binary
+
+# 잠금 · 생성 파일은 diff · 언어 통계에서 접는다
+ai/uv.lock linguist-generated=true -diff
+frontend/pnpm-lock.yaml linguist-generated=true -diff
+infra/package-lock.json linguist-generated=true -diff
+ai/src/autobridge_ai/contracts/*_models.py linguist-generated=true
+frontend/src/types/schema.d.ts linguist-generated=true

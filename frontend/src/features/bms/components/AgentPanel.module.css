@@ -1,0 +1,327 @@
+.panel {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.policy {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--bms-raised);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--bms-muted);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 1px solid var(--bms-rule-strong);
+  border-radius: 999px;
+  background: var(--bms-panel);
+  color: var(--bms-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.chip[aria-pressed='true'] {
+  border-color: var(--bms-accent);
+  background: color-mix(in srgb, var(--bms-accent) 12%, var(--bms-panel));
+  color: var(--bms-text);
+  font-weight: 600;
+}
+.chip:focus-visible {
+  outline: 3px solid var(--bms-accent);
+  outline-offset: 2px;
+}
+.chipCount {
+  font-family: var(--bms-meter-font);
+  font-size: 12px;
+}
+.empty {
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed var(--bms-rule);
+  border-radius: 6px;
+  color: var(--bms-muted);
+}
+
+.runs {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.run {
+  overflow: hidden;
+  border: 1px solid var(--bms-rule);
+  border-radius: 8px;
+  background: var(--bms-panel);
+}
+.runHead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--bms-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.runHead:hover {
+  background: var(--bms-raised);
+}
+.runHead:focus-visible {
+  outline: 3px solid var(--bms-accent);
+  outline-offset: -3px;
+}
+.status {
+  padding: 2px 10px;
+  border: 1px solid var(--bms-rule-strong);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--bms-muted);
+}
+.status[data-status='running'],
+.status[data-status='waiting'] {
+  border-color: var(--bms-accent);
+  color: var(--bms-accent);
+}
+.status[data-status='succeeded'] {
+  border-color: var(--bms-normal);
+  color: var(--bms-normal);
+}
+.status[data-status='failed'] {
+  border-color: var(--bms-fault);
+  color: var(--bms-fault);
+}
+.runMain {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.task {
+  font-size: 15px;
+  font-weight: 600;
+}
+.meta {
+  font-size: 12px;
+  color: var(--bms-muted);
+}
+.chev {
+  color: var(--bms-muted);
+}
+
+.body {
+  display: grid;
+  gap: 10px;
+  padding: 4px 16px 16px;
+  border-top: 1px solid var(--bms-rule);
+}
+.related {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  font-size: 12px;
+  color: var(--bms-muted);
+}
+
+.steps {
+  position: relative;
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 0;
+}
+.step::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 9px;
+  width: 2px;
+  background: var(--bms-rule);
+}
+.step:first-child::before {
+  top: 16px;
+}
+.step:last-child::before {
+  bottom: calc(100% - 16px);
+}
+.dot {
+  position: relative;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  margin: 4px 0 0 4px;
+  border: 2px solid var(--bms-accent);
+  border-radius: 50%;
+  background: var(--bms-panel);
+}
+.step[data-kind='error'] .dot {
+  border-color: var(--bms-fault);
+  background: var(--bms-fault);
+}
+.step[data-kind='approval'] .dot {
+  border-color: var(--bms-warning);
+}
+.step[data-kind='result'] .dot {
+  border-color: var(--bms-normal);
+  background: var(--bms-normal);
+}
+.stepBody {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.stepHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.kind {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--bms-sunken);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--bms-muted);
+}
+.kind[data-kind='tool'] {
+  color: var(--bms-accent);
+}
+.kind[data-kind='error'] {
+  color: var(--bms-fault);
+}
+.kind[data-kind='approval'] {
+  color: var(--bms-warning);
+}
+.stepTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bms-text);
+}
+.stepTime {
+  margin-left: auto;
+  font-family: var(--bms-meter-font);
+  font-size: 12px;
+  color: var(--bms-muted);
+}
+.toolLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--bms-muted);
+}
+.toolLine code {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--bms-sunken);
+  font-family: Consolas, 'Cascadia Mono', monospace;
+  color: var(--bms-text-soft);
+}
+.stepDetail {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--bms-text-soft);
+}
+
+/* 시도 탭 · 수리 n/3 · 실패 원인 */
+.attemptBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.repairCount {
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--bms-rule-strong);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bms-text-soft);
+}
+.repairCount[data-max='true'] {
+  border-color: var(--bms-fault);
+  color: var(--bms-fault);
+}
+.attemptTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.attemptTab {
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--bms-rule);
+  background: transparent;
+  color: var(--bms-text-soft);
+  font-size: 12px;
+  cursor: pointer;
+}
+.attemptTab[data-result='fail'] {
+  color: var(--bms-fault);
+}
+.attemptTab[data-result='pass'] {
+  color: var(--bms-normal);
+}
+.attemptTab[aria-selected='true'] {
+  background: var(--bms-raised);
+  border-color: var(--bms-accent);
+  font-weight: 700;
+}
+.attemptTab:focus-visible {
+  outline: 2px solid var(--bms-accent);
+  outline-offset: 2px;
+}
+.failure {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border-left: 3px solid var(--bms-fault);
+  background: color-mix(in srgb, var(--bms-fault) 8%, transparent);
+  font-size: 13px;
+  color: var(--bms-text);
+}
+.failure span {
+  color: var(--bms-text-soft);
+}

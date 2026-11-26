@@ -1,0 +1,9 @@
+# .github/ISSUE_TEMPLATE/config.yml — 빈 이슈 금지, 양식으로만 등록
+blank_issues_enabled: false
+contact_links:
+  - name: 공통 규칙 (CONTRIBUTING)
+    url: https://github.com/2026-AWS-PNU-AI-Hackathon-AutoBridge/autobridge/blob/main/CONTRIBUTING.md
+    about: 이슈 · 브랜치 · PR 형식, 다른 팀 요청 방법
+  - name: API 계약을 바꾸고 싶다면 (계약 변경 양식)
+    url: https://github.com/2026-AWS-PNU-AI-Hackathon-AutoBridge/autobridge/issues/new?template=contract-change.yml
+    about: API · 모델 · 메시지 · 테이블(docs/contracts/) 변경은 계약 변경 양식으로만

@@ -1,0 +1,45 @@
+.frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px dashed var(--bms-rule-strong);
+  background: color-mix(in srgb, var(--bms-sunken) 60%, transparent);
+  text-align: center;
+}
+
+.frame[data-kind='error'] {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--bms-fault) 55%, var(--bms-rule));
+}
+
+.title {
+  font-size: 14px;
+  color: var(--bms-text);
+}
+
+.text {
+  max-width: 34ch;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--bms-muted);
+}
+
+.retry {
+  margin-top: 4px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--bms-rule-strong);
+  background: var(--bms-raised);
+  color: var(--bms-text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.retry:focus-visible {
+  outline: 2px solid var(--bms-accent);
+  outline-offset: 2px;
+}

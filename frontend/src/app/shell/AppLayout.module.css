@@ -1,0 +1,614 @@
+/*
+ * 앱 셸(사이드바 · 머리말 · 반응형).
+ * 색은 --bms-* 토큰만 쓴다. 사이드바와 머리말은 크롬 토큰(--bms-chrome-*)의 연한 회색→흰색 그라데이션을 쓴다.
+ */
+.shell {
+  --shell-sidebar: 250px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100vh;
+  color: var(--bms-text);
+  background: var(--background);
+  font-family: var(--font-body);
+}
+@media (min-width: 1024px) {
+  .shell {
+    grid-template-columns: var(--shell-sidebar) minmax(0, 1fr);
+  }
+}
+
+.skip {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 70;
+  padding: 8px 12px;
+  border-radius: 15px;
+  background: var(--bms-accent);
+  color: var(--bms-on-accent);
+  font-weight: 700;
+}
+.chatLauncher {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 14px 20px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--bms-accent);
+  color: var(--bms-on-accent);
+  box-shadow: 0 8px 24px #0002;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    right 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 280ms ease;
+}
+.shell:has(:global(.ab-approvalbar)) .chatLauncher {
+  bottom: 112px;
+}
+.shell .content {
+  padding-bottom: 88px;
+}
+@media (max-width: 1023px) {
+  .shell .topbar {
+    min-height: 60px;
+    padding-block: 6px;
+  }
+  .shell .topbar .brand {
+    min-height: 40px;
+    height: 40px;
+    width: 150px;
+  }
+  .shell .brandHeader.header {
+    min-height: 44px;
+    padding-block: 4px;
+  }
+  .shell .brandHeader .crumb {
+    display: none;
+  }
+  .shell:has(:global(.ab-approvalbar)) .chatLauncher {
+    bottom: 156px;
+  }
+}
+.chatLauncher {
+  width: 44px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+.shell {
+  transition: padding-right 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.chatDock {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: 380px;
+  height: 100dvh;
+  z-index: 50;
+  border-left: 1px solid var(--bms-rule);
+  box-shadow: -6px 0 24px #00000008;
+  transform: translateX(100%);
+  visibility: hidden;
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s 280ms;
+}
+.chatDock[data-open='true'] {
+  transform: translateX(0);
+  visibility: visible;
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell,
+  .chatDock,
+  .chatLauncher {
+    transition: none;
+  }
+}
+@media (min-width: 1024px) {
+  .shell[data-chat-open='true'] {
+    padding-right: 380px;
+  }
+  .shell[data-chat-open='true'] .chatLauncher {
+    right: 404px;
+  }
+}
+@media (max-width: 1023px) {
+  .chatDock {
+    width: min(100%, 380px);
+  }
+  .shell[data-chat-open='true'] .chatLauncher {
+    visibility: hidden;
+  }
+}
+.skip:focus {
+  top: 8px;
+}
+
+/* 머리말 랜드마크(banner). 상단 줄과 머리말을 묶기만 하고 배치에는 끼지 않는다 */
+.banner {
+  display: contents;
+}
+
+/* ---------- 좁은 화면 상단 줄 ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--bms-panel);
+  color: var(--bms-chrome-text);
+  border-bottom: 1px solid var(--bms-chrome-rule);
+}
+@media (min-width: 1024px) {
+  .topbar {
+    display: none;
+  }
+}
+.menuButton {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--bms-chrome-rule);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.menuButton:focus-visible {
+  outline: 3px solid var(--bms-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 사이드바 ---------- */
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: min(86vw, 280px);
+  min-width: 0;
+  padding: 20px 20px 24px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--bms-panel);
+  color: var(--bms-chrome-text);
+  border-right: 1px solid var(--bms-chrome-rule);
+  transform: translateX(-100%);
+  transition: transform 180ms ease-out;
+}
+.sidebar[data-open='true'] {
+  transform: none;
+  box-shadow: 0 0 40px var(--bms-shadow);
+}
+@media (min-width: 1024px) {
+  .sidebar {
+    position: sticky;
+    top: 0;
+    width: auto;
+    height: 100vh;
+    transform: none;
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar {
+    transition: none;
+  }
+}
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--bms-backdrop);
+}
+@media (min-width: 1024px) {
+  .backdrop {
+    display: none;
+  }
+}
+
+/* 로고 */
+.brand {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  min-height: 79px;
+  padding: 0;
+  width: 168px;
+  color: inherit;
+}
+.brandLogo {
+  display: block;
+  width: 120%;
+  max-width: none;
+  height: auto;
+  margin: -8% -10%;
+}
+.brand:focus-visible {
+  outline: 3px solid var(--bms-accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.section {
+  margin: 14px 6px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--bms-chrome-muted);
+}
+
+/* 메뉴 */
+.navList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--bms-muted);
+  font-size: 16px;
+  font-weight: 600;
+}
+.navItem:hover {
+  background: color-mix(in srgb, var(--bms-chrome-text) 6%, transparent);
+}
+.navItem:focus-visible {
+  outline: 3px solid var(--bms-accent);
+  outline-offset: 1px;
+}
+.navItem[aria-current='page'] {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--bms-accent) 5%, var(--bms-panel));
+  color: var(--bms-accent-strong);
+}
+.navIcon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  opacity: 0.9;
+}
+.navLabel {
+  min-width: 0;
+  flex: 1;
+}
+.navCount {
+  flex: none;
+  min-width: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--bms-accent);
+  color: var(--bms-on-accent);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 사이드바 아래쪽 작업 */
+.footer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding: 16px 6px 0;
+  border-top: 1px solid var(--bms-chrome-rule);
+}
+.profileMenu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 6px;
+  min-width: 160px;
+  padding: 8px;
+  border: 1px solid var(--bms-rule-strong);
+  border-radius: 10px;
+  background: var(--bms-panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+  z-index: 5;
+}
+.profileMenu button {
+  width: 100%;
+  padding: 9px;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--bms-chrome-text);
+  font: inherit;
+}
+.profileMenu span {
+  display: block;
+  color: var(--bms-fault);
+  font-size: 12px;
+}
+
+.profileButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  border: 1px solid var(--bms-rule-strong);
+  color: var(--bms-chrome-text);
+  background: var(--bms-panel);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+.profileButton {
+  flex: none;
+  width: 42px;
+  border-radius: 50%;
+  color: var(--bms-accent);
+  background: var(--bms-accent-soft);
+}
+
+.profileButton:focus-visible {
+  outline: 2px solid var(--bms-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 본문 열: 머리말 + 내용 ---------- */
+.mainCol {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 100px;
+  padding: 20px clamp(20px, 2.8vw, 40px);
+  background: var(--bms-panel);
+  color: var(--bms-chrome-text);
+  border-bottom: 1px solid var(--bms-chrome-rule);
+}
+@media (max-width: 1023px) {
+  .header {
+    position: static;
+  }
+}
+.crumb {
+  margin: 0;
+  font-size: 14px;
+  color: var(--bms-chrome-muted);
+}
+.crumb b {
+  color: var(--bms-chrome-text);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  padding: 30px clamp(20px, 2.8vw, 40px) 48px;
+}
+
+.navItem[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: -21px;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  border-radius: 0 10px 10px 0;
+  background: var(--bms-accent);
+}
+
+@media (max-width: 767px) {
+  .header {
+    min-height: 76px;
+    padding: 16px 20px;
+  }
+  .crumb b {
+    font-size: 20px;
+  }
+  .content {
+    padding: 24px 16px 36px;
+  }
+}
+
+/* Keep each reference's navigation treatment scoped to its selected theme. */
+.shell .navItem {
+  border-radius: var(--radius);
+}
+.shell .navItem[aria-current='page']::before {
+  left: auto;
+  right: -20px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 1px;
+}
+
+.shell .navItem[aria-current='page'] {
+  min-height: 52px;
+  margin-inline: -4px;
+  padding-inline: 12px;
+  background: color-mix(in srgb, var(--bms-accent) 12%, var(--bms-panel));
+}
+.shell .navItem[aria-current='page']::before {
+  right: -6px;
+}
+.shell .header {
+  min-height: 64px;
+  padding-block: 10px;
+}
+.shell .brandHeader {
+  justify-content: space-between;
+  gap: 40px;
+  border-bottom-color: transparent;
+  box-shadow:
+    0 1px 3px color-mix(in srgb, var(--bms-text) 4%, transparent),
+    0 8px 20px -8px color-mix(in srgb, var(--bms-text) 14%, transparent);
+}
+.shell .sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--bms-chrome-muted) 28%, transparent) transparent;
+}
+.shell .sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+.shell .sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.shell .sidebar::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bms-chrome-muted) 28%, transparent);
+}
+.shell .sidebar::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--bms-chrome-muted) 55%, transparent);
+}
+.shell .sidebar::-webkit-scrollbar-button {
+  display: none;
+}
+.brandHeader .crumb {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  padding-left: 20px;
+  border-left: 1px solid var(--bms-chrome-rule);
+}
+.shell .brandHeader .crumb b {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.headerLinks {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.headerLinks a {
+  color: var(--bms-chrome-text);
+  text-decoration: none;
+}
+.headerLinks a:hover {
+  color: var(--bms-accent-strong);
+}
+.headerLinks strong {
+  color: var(--bms-accent-strong);
+}
+.headerLinks .headerPrimary {
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: var(--bms-accent);
+  color: var(--bms-on-accent);
+  font-weight: 600;
+}
+.headerLinks .headerPrimary:hover {
+  color: var(--bms-on-accent);
+  filter: brightness(0.96);
+}
+.brandHeader .brand {
+  width: 158px;
+  min-height: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+@media (min-width: 1024px) {
+  .shell {
+    grid-template-rows: 64px minmax(0, 1fr);
+  }
+  .shell .brandHeader {
+    display: grid;
+    grid-template-columns: calc(var(--shell-sidebar) - 25px) minmax(0, 1fr) auto;
+    gap: 0;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding-inline: 24px;
+    z-index: 65;
+  }
+  .shell .brandHeader .headerLinks {
+    margin-left: 40px;
+  }
+  .shell .sidebar {
+    top: 64px;
+    height: calc(100dvh - 64px);
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .shell .mainCol {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+@media (max-width: 1023px) {
+  .brandHeader .brand {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .shell .brandHeader {
+    gap: 10px;
+    padding-inline: 16px;
+  }
+  .headerLinks {
+    gap: 8px;
+    font-size: 12px;
+  }
+  .headerLinks .headerPrimary {
+    padding: 8px;
+  }
+  .shell .crumb b {
+    font-size: 18px;
+  }
+}
+.shell .crumb b {
+  font-size: 22px;
+}
+
+.shell .content {
+  padding-top: 18px;
+}
+@media (min-width: 1024px) {
+  .shell {
+    --shell-sidebar: 206px;
+  }
+  .shell .navItem {
+    gap: 10px;
+    padding: 10px 8px;
+    font-size: 14px;
+    min-height: 44px;
+  }
+}

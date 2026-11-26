@@ -1,0 +1,47 @@
+pointId,fc,address,type,wordOrder,scale,unit,page,where
+volt_a,3,23298,uint32,ABCD,0.1,V,1,sheet 'Mapping Table' row 28; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12)
+volt_a,3,4098,uint32,ABCD,1,Volt,2,sheet 'M2M mapping table' row 3; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상
+volt_b,3,23300,uint32,ABCD,0.1,V,1,sheet 'Mapping Table' row 29; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12)
+volt_b,3,4100,uint32,ABCD,1,Volt,2,sheet 'M2M mapping table' row 4; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상
+volt_c,3,23302,uint32,ABCD,0.1,V,1,sheet 'Mapping Table' row 30; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12)
+volt_c,3,4102,uint32,ABCD,1,Volt,2,sheet 'M2M mapping table' row 5; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상
+volt_ab,3,23304,uint32,ABCD,0.1,V,1,sheet 'Mapping Table' row 31; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12)
+volt_ab,3,4104,uint32,ABCD,1,Volt,2,sheet 'M2M mapping table' row 6; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상
+volt_bc,3,23306,uint32,ABCD,0.1,V,1,sheet 'Mapping Table' row 32; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · 표기 L3-L2
+volt_bc,3,4106,uint32,ABCD,1,Volt,2,sheet 'M2M mapping table' row 7; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상
+volt_ca,3,23308,uint32,ABCD,0.1,V,1,sheet 'Mapping Table' row 33; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · 표기 L1-L3
+volt_ca,3,4108,uint32,ABCD,1,Volt,2,sheet 'M2M mapping table' row 8; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상
+volt_avg,3,23296,uint32,ABCD,0.1,V,1,sheet 'Mapping Table' row 27; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · Three phase system voltage (L-N/L-L 정의 문서에 없음; 유일한 시스템 전압)
+volt_avg,3,4096,uint32,ABCD,1,Volt,2,sheet 'M2M mapping table' row 2; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상 · 3-PHASE SYSTEM VOLTAGE
+curr_a,3,23312,uint32,ABCD,0.01,A,1,sheet 'Mapping Table' row 35; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12)
+curr_a,3,4112,uint32,ABCD,0.001,mA,2,sheet 'M2M mapping table' row 10; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상
+curr_b,3,23314,uint32,ABCD,0.01,A,1,sheet 'Mapping Table' row 36; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12)
+curr_b,3,4114,uint32,ABCD,0.001,mA,2,sheet 'M2M mapping table' row 11; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상
+curr_c,3,23316,uint32,ABCD,0.01,A,1,sheet 'Mapping Table' row 37; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12)
+curr_c,3,4116,uint32,ABCD,0.001,mA,2,sheet 'M2M mapping table' row 12; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상
+power_active_total,3,23322,int32,ABCD,0.00001,W,1,sheet 'Mapping Table' row 39; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · Resolution 0.01 W
+power_active_total,3,51994,int32,ABCD,0.001,W,1,sheet 'Mapping Table' row 418; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · Scaler 1 레지스터 FW P1.3.10.0 이상 (설명서 p12 읽기 범위 1000-8EFF 밖)
+power_active_total,3,4142,int32,ABCD,0.001,Watt,2,sheet 'M2M mapping table' row 25; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상
+power_active_a,3,23324,int32,ABCD,0.00001,W,1,sheet 'Mapping Table' row 40; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12)
+power_active_a,3,51996,int32,ABCD,0.001,W,1,sheet 'Mapping Table' row 419; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · Scaler 1 레지스터 FW P1.3.10.0 이상 (설명서 p12 읽기 범위 1000-8EFF 밖)
+power_active_a,3,4144,int32,ABCD,0.001,Watt,2,sheet 'M2M mapping table' row 26; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상
+power_active_b,3,23326,int32,ABCD,0.00001,W,1,sheet 'Mapping Table' row 41; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12)
+power_active_b,3,51998,int32,ABCD,0.001,W,1,sheet 'Mapping Table' row 420; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · Scaler 1 레지스터 FW P1.3.10.0 이상 (설명서 p12 읽기 범위 1000-8EFF 밖)
+power_active_b,3,4146,int32,ABCD,0.001,Watt,2,sheet 'M2M mapping table' row 27; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상
+power_active_c,3,23328,int32,ABCD,0.00001,W,1,sheet 'Mapping Table' row 42; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12)
+power_active_c,3,52000,int32,ABCD,0.001,W,1,sheet 'Mapping Table' row 421; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · Scaler 1 레지스터 FW P1.3.10.0 이상 (설명서 p12 읽기 범위 1000-8EFF 밖)
+power_active_c,3,4148,int32,ABCD,0.001,Watt,2,sheet 'M2M mapping table' row 28; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상
+power_reactive_total,3,23330,int32,ABCD,0.00001,var,1,sheet 'Mapping Table' row 43; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12)
+power_reactive_total,3,52002,int32,ABCD,0.001,VAR,1,sheet 'Mapping Table' row 422; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · Scaler 1 레지스터 FW P1.3.10.0 이상 (설명서 p12 읽기 범위 1000-8EFF 밖)
+power_reactive_total,3,4150,int32,ABCD,0.001,VAr,2,sheet 'M2M mapping table' row 29; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상
+power_apparent_total,3,23338,int32,ABCD,0.00001,VA,1,sheet 'Mapping Table' row 47; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12)
+power_apparent_total,3,52010,int32,ABCD,0.001,VA,1,sheet 'Mapping Table' row 426; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · Scaler 1 레지스터 FW P1.3.10.0 이상 (설명서 p12 읽기 범위 1000-8EFF 밖)
+power_apparent_total,3,4134,uint32,ABCD,0.001,VA,2,sheet 'M2M mapping table' row 21; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상
+pf_total,3,23360,int16,-,0.001,,1,sheet 'Mapping Table' row 55; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12)
+pf_total,3,4118,int32,ABCD,0.001,,2,sheet 'M2M mapping table' row 13; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상
+freq,3,23346,uint16,-,0.01,Hz,1,sheet 'Mapping Table' row 51; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12)
+freq,3,4166,uint32,ABCD,0.001,mHz,2,sheet 'M2M mapping table' row 35; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상
+energy_active_import,3,20480,uint64,ABCD,0.01,kWh,1,sheet 'Mapping Table' row 3; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · Hex 칸이 숫자 5000으로 저장=0x5000
+energy_active_import,3,4158,uint32,ABCD,0.1,Wh,2,sheet 'M2M mapping table' row 33; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상 · Resolution 100 Wh · GENERATED가 아닌 쪽=수전
+energy_active_export,3,20484,uint64,ABCD,0.01,kWh,1,sheet 'Mapping Table' row 4; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · Hex 칸이 숫자 5004로 저장=0x5004
+energy_active_export,3,4270,uint32,ABCD,0.1,Wh,2,sheet 'M2M mapping table' row 67; 주소=Reg(Dec) (설명서 p13: Hex가 버스에 그대로) · fc3 (설명서 p8) · ABCD (설명서 p12) · FW P1.3.10.0 이상 · GENERATED ACTIVE ENERGY · Resolution 100 Wh

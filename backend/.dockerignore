@@ -1,0 +1,11 @@
+.git
+.gradle
+.infra
+src
+docs
+*.md
+*.log
+.env*
+build/**
+!build/libs/
+!build/libs/app.jar

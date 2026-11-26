@@ -1,0 +1,11 @@
+{
+  "date": "2026-11-20",
+  "source": "https://aws.amazon.com/bedrock/pricing/",
+  "region": "ap-northeast-2 (global 교차 리전 추론 프로필 — 서울 단독 호출은 지원 안 함)",
+  "unit": "USD / 1M tokens",
+  "note": "캐시 쓰기는 5분 TTL 단가. Haiku 5.5는 프롬프트 100K 토큰 이하 구간",
+  "models": {
+    "claude-haiku-5-5": { "input": 0.10, "output": 0.50, "cacheWrite": 0.125, "cacheRead": 0.01 },
+    "claude-sonnet-5-5": { "input": 2.00, "output": 10.00, "cacheWrite": 2.50, "cacheRead": 0.10 }
+  }
+}

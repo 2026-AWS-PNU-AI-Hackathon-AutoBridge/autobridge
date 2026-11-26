@@ -1,0 +1,191 @@
+.panel {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--bms-text);
+}
+.title:focus {
+  outline: none;
+}
+.sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--bms-muted);
+}
+.policy {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--bms-raised);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--bms-muted);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid var(--bms-rule-strong);
+  border-radius: 999px;
+  background: var(--bms-panel);
+  color: var(--bms-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.chip[aria-pressed='true'] {
+  border-color: var(--bms-accent);
+  background: color-mix(in srgb, var(--bms-accent) 12%, var(--bms-panel));
+  color: var(--bms-text);
+  font-weight: 600;
+}
+.chip:focus-visible {
+  outline: 3px solid var(--bms-accent);
+  outline-offset: 2px;
+}
+.chipCount {
+  font-family: var(--bms-meter-font);
+  font-size: 12px;
+  color: var(--bms-muted);
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--bms-text);
+}
+.check input {
+  accent-color: var(--bms-accent);
+}
+.search {
+  flex: 1 1 200px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--bms-rule-strong);
+  border-radius: 6px;
+  background: var(--bms-sunken);
+  color: var(--bms-text);
+  font: inherit;
+  font-size: 13px;
+}
+.search:focus-visible {
+  outline: 2px solid var(--bms-accent);
+  outline-offset: 1px;
+}
+
+.empty {
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed var(--bms-rule);
+  border-radius: 6px;
+  color: var(--bms-muted);
+}
+
+.tableWrap {
+  min-width: 0;
+  max-height: 640px;
+  overflow: auto;
+  border: 1px solid var(--bms-rule);
+  border-radius: 6px;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--bms-rule-strong);
+  background: var(--bms-raised);
+  color: var(--bms-muted);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--bms-rule);
+  color: var(--bms-text);
+  vertical-align: top;
+}
+.table tr[data-result='실패'] td {
+  background: color-mix(in srgb, var(--bms-warning) 7%, transparent);
+}
+.time {
+  font-family: var(--bms-meter-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--bms-muted);
+}
+.action {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.detail {
+  min-width: 220px;
+  color: var(--bms-text-soft);
+}
+.actor {
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--bms-muted);
+}
+.cat {
+  padding: 0 7px;
+  border-radius: 4px;
+  background: var(--bms-sunken);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--bms-text-soft);
+}
+.cat[data-cat='제어'] {
+  background: color-mix(in srgb, var(--bms-accent) 15%, transparent);
+  color: var(--bms-accent);
+}
+.cat[data-cat='시연 주입'] {
+  background: color-mix(in srgb, var(--bms-notice) 15%, transparent);
+  color: var(--bms-notice);
+}
+.result {
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--bms-normal);
+}
+.result[data-result='실패'] {
+  color: var(--bms-warning);
+}

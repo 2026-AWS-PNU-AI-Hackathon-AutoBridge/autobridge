@@ -1,0 +1,141 @@
+[project]
+name = "autobridge-ai"
+version = "0.1.0"
+description = "AutoBridge AI — ai-api · 파이프라인 · Agent 2개 · 게이트웨이 · 가상 미터"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+# 운영 핵심 의존성은 다음 큰 버전 전까지만 — uv lock --upgrade가 호환되지 않는 판을 몰래 가져오지 않게
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn[standard]>=0.32,<1",
+    "pydantic>=2.10,<3",
+    "pydantic-settings[yaml]>=2.7,<3",
+    "pyyaml>=6,<7",
+    "strands-agents>=1.57,<2",
+    "bedrock-agentcore>=1.26.0,<2",
+    "boto3>=1.40,<2",
+    "pdfplumber>=0.11,<1",
+    "pypdfium2>=4.30,<6",
+    "openpyxl>=3.1,<4",
+    "pymodbus>=3.8,<4",
+    "awsiotsdk>=1.22,<2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "hypothesis>=6.120",
+    "moto[dynamodb,s3]>=5.0",
+    "httpx>=0.28",
+    "ruff>=0.8",
+    "datamodel-code-generator[http]>=0.26",
+    "poethepoet>=0.31",
+    "jsonschema>=4.23",
+    "pyright==1.1.414",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/autobridge_ai"]
+
+[tool.uv]
+default-groups = ["dev"]
+
+# ── poe 작업 (docs/ai/README.md "명령") ──────────────────────────────
+[tool.poe.env]
+CONTRACTS_DIR.default = "../docs/contracts"
+
+[tool.poe.tasks.api]
+help = "ai-api http://localhost:8000"
+cmd = "uvicorn autobridge_ai.api.main:app --reload --port 8000"
+
+[tool.poe.tasks.gen-models]
+help = "계약(CONTRACTS_DIR) → src/autobridge_ai/contracts/ (datamodel-codegen)"
+sequence = [
+    { cmd = "datamodel-codegen --input ${CONTRACTS_DIR}/openapi.internal.json --input-file-type openapi --output src/autobridge_ai/contracts/internal_models.py --custom-file-header '# 자동 생성 — 손으로 고치지 않습니다. 원본: contracts/openapi.internal.json (uv run poe gen-models)'" },
+    { cmd = "datamodel-codegen --input ${CONTRACTS_DIR}/messages.schema.json --input-file-type jsonschema --output src/autobridge_ai/contracts/message_models.py --custom-file-header '# 자동 생성 — 손으로 고치지 않습니다. 원본: contracts/messages.schema.json (uv run poe gen-models)'" },
+]
+
+[tool.poe.tasks.eval]
+help = "정답표 채점 · 기준선 비교 (--write-baseline이면 기준선 갱신)"
+cmd = "python -m autobridge_ai.evaluation"
+
+[tool.poe.tasks.audit]
+help = "의존성 취약점 감사 — uv.lock 전체(dev 포함)를 pip-audit로 (PyPI 권고 DB)"
+shell = 'f=$(mktemp) && uv export --frozen --no-emit-project --no-hashes -o "$f" >/dev/null && uvx pip-audit --no-deps --disable-pip -r "$f"'
+
+[tool.poe.tasks.measure]
+help = "측정 → TestSummary(D1) JSON (--write면 autobridge_tests에 씀)"
+cmd = "python -m autobridge_ai.evaluation.measure"
+
+# ── 계약 모델 생성 (camelCase 별칭 · populate_by_name) ─────────────────
+[tool.datamodel-codegen]
+output-model-type = "pydantic_v2.BaseModel"
+target-python-version = "3.13"
+snake-case-field = true
+allow-population-by-field-name = true
+use-standard-collections = true
+use-union-operator = true
+use-schema-description = true
+field-constraints = true
+disable-timestamp = true
+strict-nullable = true
+formatters = ["ruff-format"]
+
+# ── 시험 ──────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --import-mode=importlib"
+markers = [
+    "contract: docs/contracts 스키마 · 예시로 검증 (CONTRACTS_DIR)",
+    "eval: Bedrock을 실제로 부름 — AWS 자격 증명 필요, eval job만",
+    "integration: 실제 Modbus TCP 가상 미터 · 소켓 서버를 띄움 (tests/integration/ 전체, 느림 — CI 통합 job)",
+]
+
+[tool.coverage.run]
+source = ["autobridge_ai"]
+omit = ["*/autobridge_ai/contracts/*_models.py"]
+
+[tool.coverage.report]
+fail_under = 85  # 단위 시험만(통합 제외)의 실제 값 88%보다 조금 아래 — 오르면 따라 올린다
+show_missing = true
+
+# ── 타입 검사 (pyright · Pylance, CI `uv run pyright`) ─────────────────
+# standard 수준. 생성 모델(계약)은 별칭(camelCase)으로 만든다 — pyright는 populate_by_name을 몰라 필드 이름
+# (snake_case) 생성자를 오류로 본다. 시험은 Optional 결과를 바로 꺼내 쓰는 일이 많아(없으면 시험이 어차피 실패)
+# Optional 접근 검사만 끈다.
+[tool.pyright]
+include = ["src", "tests"]
+exclude = ["**/__pycache__", ".venv"]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.13"
+typeCheckingMode = "standard"
+reportMissingImports = "error"
+reportMissingModuleSource = "warning"
+reportUndefinedVariable = "error"
+reportPossiblyUnboundVariable = "warning"
+reportUnusedCoroutine = "error"
+executionEnvironments = [
+    { root = "src" },
+    # 시험끼리 tests.unit.conftest를 가져옴 (pytest rootdir과 같게)
+    { root = "tests", extraPaths = ["src", "."], reportOptionalSubscript = "none", reportOptionalMemberAccess = "none", reportOptionalIterable = "none", reportOptionalOperand = "none", reportOptionalCall = "none" },
+]
+
+# ── 형식 검사 ─────────────────────────────────────────────────────────
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+extend-exclude = ["src/autobridge_ai/contracts/*_models.py", ".infra"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "S", "N", "RUF"]
+ignore = ["E501", "RUF001", "RUF002", "RUF003"]  # 길이는 ruff format이 맞춤 · 한국어 전각 문자
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]

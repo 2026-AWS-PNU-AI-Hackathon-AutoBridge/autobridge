@@ -1,0 +1,215 @@
+/* 관제 상태 줄. 토큰(--bms-*)은 bms.module.css의 .root에서 상속된다. */
+
+.bar {
+  grid-area: status;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  min-height: 52px;
+  padding: 8px 16px;
+  border: 1px solid var(--bms-chrome-rule);
+  border-radius: 8px;
+  background: var(--bms-chrome-bg);
+  font-size: 13px;
+  color: var(--bms-chrome-text);
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+
+.source {
+  padding: 1px 8px;
+  background: var(--bms-panel);
+  border: 1px solid var(--bms-accent);
+  border-radius: 4px;
+  color: var(--bms-accent);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.conn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.connDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bms-normal);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bms-normal) 22%, transparent);
+}
+.conn[data-conn='checking'] .connDot {
+  background: var(--bms-offline);
+  box-shadow: none;
+}
+.conn[data-conn='stale'] .connDot {
+  background: var(--bms-warning);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bms-warning) 22%, transparent);
+}
+.conn[data-conn='error'] .connDot {
+  border-radius: 1px;
+  background: var(--bms-fault);
+  transform: rotate(45deg);
+  box-shadow: none;
+}
+.conn[data-conn='error'] {
+  color: var(--bms-fault);
+  font-weight: 700;
+}
+
+.time {
+  color: var(--bms-chrome-muted);
+  white-space: nowrap;
+}
+.time time {
+  margin-left: 2px;
+  font-family: var(--bms-meter-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--bms-chrome-text);
+}
+
+.refreshing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--bms-chrome-text);
+}
+.spinner {
+  width: 11px;
+  height: 11px;
+  border: 2px solid color-mix(in srgb, var(--bms-chrome-text) 30%, transparent);
+  border-top-color: var(--bms-chrome-text);
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.error {
+  color: var(--bms-chrome-text);
+  font-weight: 700;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.counts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--bms-chrome-pill);
+  color: var(--bms-chrome-pill-muted);
+  white-space: nowrap;
+}
+.counts strong {
+  min-width: 1.2em;
+  font-family: var(--bms-meter-font);
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--bms-chrome-pill-text);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.switch,
+.now {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--bms-rule-strong);
+  border-radius: 6px;
+  background: var(--bms-raised);
+  color: var(--bms-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.switch:hover,
+.now:hover:not(:disabled) {
+  border-color: var(--bms-accent);
+}
+.now:disabled {
+  cursor: progress;
+  opacity: 0.55;
+}
+.switch:focus-visible,
+.now:focus-visible {
+  outline: 3px solid var(--bms-accent);
+  outline-offset: 2px;
+}
+
+.track {
+  position: relative;
+  width: 30px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--bms-rule-strong);
+  transition: background 150ms ease-out;
+}
+.thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bms-muted);
+  transition:
+    transform 150ms ease-out,
+    background 150ms ease-out;
+}
+.switch[aria-checked='true'] .track {
+  background: color-mix(in srgb, var(--bms-accent) 45%, var(--bms-rule-strong));
+}
+.switch[aria-checked='true'] .thumb {
+  background: var(--bms-thumb);
+  transform: translateX(14px);
+}
+.interval {
+  font-family: var(--bms-meter-font);
+  color: var(--bms-muted);
+}
+
+@media (max-width: 767px) {
+  .bar {
+    padding: 10px 12px;
+  }
+  .counts {
+    gap: 4px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+  .track,
+  .thumb {
+    transition: none;
+  }
+}

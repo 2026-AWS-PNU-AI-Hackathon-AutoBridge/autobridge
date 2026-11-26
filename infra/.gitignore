@@ -1,0 +1,12 @@
+node_modules/
+cdk.out/
+cdk-outputs.json
+*.js
+!jest.config.js
+!eslint.config.js
+*.d.ts
+compose/.env
+.env
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,54 @@
+# 배포 직후 스모크 (재사용 워크플로) — 결과는 outputs.result(pass | fail), 부른 쪽 rollback job이 본다.
+# level 0 = 화면, 1 = 0 + backend 상태 · 로그인 전 401 · Google 로그인 시작 302,
+# 2 = 1 + ai-api 연결 · 파이프라인 드라이런 · Agent Runtime · 가상 미터 현장 값
+name: smoke
+on:
+  workflow_call:
+    inputs:
+      level:
+        description: 스모크 단계 0 · 1 · 2
+        type: number
+        required: true
+      environment:
+        description: 부른 부분의 GitHub 환경 (aws-infra · aws-ai · aws-backend · aws-frontend) — 역할 신뢰 조건이 이 환경의 토큰만 받음
+        type: string
+        required: true
+      aws-role:
+        description: L2에서 쓸 배포 역할 ARN (부른 부분의 역할). 비우면 AWS 검사는 건너뜀
+        type: string
+        default: ''
+    outputs:
+      result:
+        description: pass | fail
+        value: ${{ jobs.smoke.outputs.result }}
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  smoke:
+    name: 스모크 L${{ inputs.level }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 15
+    outputs:
+      result: ${{ steps.run.outputs.result }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          sparse-checkout: infra/e2e
+      - name: AWS 자격 (L2, 배포 역할이 있을 때만)
+        if: inputs.level >= 2 && inputs.aws-role != ''
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ inputs.aws-role }}
+          aws-region: ap-northeast-2
+      - id: run
+        name: 스모크 실행
+        env:
+          LEVEL: ${{ inputs.level }}
+          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+          HAS_AWS: ${{ inputs.level >= 2 && inputs.aws-role != '' }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          if bash infra/e2e/smoke.sh; then echo "result=pass" >> "$GITHUB_OUTPUT"
+          else echo "result=fail" >> "$GITHUB_OUTPUT"; exit 1; fi

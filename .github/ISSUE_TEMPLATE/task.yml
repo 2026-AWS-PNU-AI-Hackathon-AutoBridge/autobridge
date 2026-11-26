@@ -1,0 +1,68 @@
+# .github/ISSUE_TEMPLATE/task.yml — 작업 이슈
+name: 작업
+description: 작업 하나 (기능 · 설정 · 시험 · 문서)
+title: "[FE-00] feat(frontend): "
+projects: ["2026-AWS-PNU-AI-Hackathon-AutoBridge/1"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        제목은 `[ID] type(area): 설명` — 예: `[FE-05] feat(frontend): ① 연동 요청`.
+        아래에서 고른 종류 · 등급 · 담당과 계약 여부는 라벨 · 담당자로 자동 반영됩니다. 영역 라벨은 제목의 (area)로 붙습니다.
+  - type: dropdown
+    id: type
+    attributes:
+      label: 종류
+      options: [feature, chore, test, docs, refactor, ci]
+    validations:
+      required: true
+  - type: dropdown
+    id: prio
+    attributes:
+      label: 등급
+      description: 중요도 — S 핵심 흐름 · A 확장 · B 부가
+      options: [S, A, B]
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: 담당
+      description: GitHub 아이디 (@ 없이)
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: 목적
+      description: 무엇을 왜 — 한두 줄
+    validations:
+      required: true
+  - type: textarea
+    id: todo
+    attributes:
+      label: 할 일
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: 완료 기준
+      description: 확인할 수 있는 문장으로 (화면 · 응답 · 시험 이름)
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: input
+    id: apis
+    attributes:
+      label: 관련 API · 메시지
+      placeholder: A4, C2, Telemetry — 없으면 비움
+  - type: checkboxes
+    id: contract
+    attributes:
+      label: API 계약
+      options:
+        - label: 계약과 관련된 작업 — 계약 시험으로 규약 맞음 / 틀림을 판정

@@ -1,0 +1,87 @@
+# PR 공통 검사 (재사용 워크플로, ci.yml의 rules job이 부름)
+# 제목 area는 바뀐 폴더(frontend · backend · ai · infra) 중 하나. 비밀 · 취약점 검사는 레포 전체.
+name: pr-rules
+on:
+  workflow_call:
+    inputs:
+      generated:
+        description: 변경 크기 계산에서 뺄 파일 (정규식, git diff --numstat 한 줄에 grep -E)
+        type: string
+        default: '^$'
+permissions:
+  contents: read
+jobs:
+  format:
+    name: 제목 · 브랜치 · 이슈 · 크기
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: PR 제목 · 브랜치 이름 · 이슈 연결
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BRANCH: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if [ "$BASE_REF" = main ]; then   # 릴리스 PR: develop → main
+            [ "$BRANCH" = develop ] || { echo "::error::main으로는 develop에서만 PR을 엽니다 (릴리스 PR)"; exit 1; }
+            echo "$TITLE" | grep -Eq '^release: .+' || { echo "::error::릴리스 PR 제목은 release: <요약> 형식"; exit 1; }
+            exit 0
+          fi
+          TYPES='feat|fix|chore|test|docs|refactor|perf|ci'
+          echo "$TITLE" | grep -Eq "^($TYPES)\((frontend|backend|ai|infra)\): .+$" \
+            || { echo "::error::PR 제목은 feat(frontend): 연동 요청 업로드 형식 (type(area): 설명)"; exit 1; }
+          echo "$BRANCH" | grep -Eq "^(feature|fix|chore|test|docs|refactor|perf|ci)/[a-z0-9]+(-[a-z0-9]+)*$" \
+            || { echo "::error::브랜치는 기능 단위 feature/<기능> 형식 (예: feature/request-upload · fix/job-status · chore/ci-setup)"; exit 1; }
+          printf '%s' "$BODY" | grep -Eiq '(close[sd]?|fix(e[sd])?|resolve[sd]?|refs?) +([[:alnum:]_.-]+/[[:alnum:]_.-]+)?#[0-9]+' \
+            || { echo "::error::본문에 Closes #번호 (나눠 처리하는 중간 PR은 Refs #번호)"; exit 1; }
+      - name: 변경 400줄 이하 (자동 생성 파일 제외)
+        if: github.base_ref != 'main'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          GEN: ${{ inputs.generated }}
+        run: |
+          n=$(git diff --numstat "$BASE"...HEAD | { grep -Ev "$GEN" || true; } | awk '{a+=$1+$2} END {print a+0}')
+          echo "변경 ${n}줄"
+          [ "$n" -le 400 ] || { echo "::error::변경 ${n}줄 — PR을 나누고 중간 PR은 Refs #번호를 쓰세요"; exit 1; }
+
+  repo:
+    name: 셸 · 스크립트 · 워크플로 (scripts/check.sh repo)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: ai/uv.lock
+      - name: shellcheck · ruff(scripts · infra/scripts) · actionlint — 도구 판은 check.sh에 고정
+        run: bash scripts/check.sh repo
+
+  security:
+    name: 비밀 · 취약점
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: 비밀 검사 (gitleaks)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          GITLEAKS: 8.21.2
+          GITLEAKS_SHA256: 5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba # 릴리스 checksums.txt의 linux_x64
+        run: |
+          curl -sSfL -o gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS}/gitleaks_${GITLEAKS}_linux_x64.tar.gz"
+          echo "$GITLEAKS_SHA256  gitleaks.tgz" | sha256sum -c -
+          tar -xzf gitleaks.tgz gitleaks
+          ./gitleaks git --redact --no-banner --log-opts="$BASE..HEAD" .
+      - name: 의존성 · 설정 취약점 (trivy fs)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scanners: vuln,misconfig
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'

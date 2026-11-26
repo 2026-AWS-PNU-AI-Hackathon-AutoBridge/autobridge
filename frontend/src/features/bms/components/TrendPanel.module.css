@@ -1,0 +1,92 @@
+.panel {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--bms-rule);
+  border-radius: var(--bms-radius);
+  background: var(--bms-panel);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--bms-text);
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0 0 0 auto;
+}
+.stats div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.stats dt {
+  font-size: 12px;
+  color: var(--bms-muted);
+}
+.stats dd {
+  margin: 0;
+  font-family: var(--bms-meter-font);
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.stats .now {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--bms-accent);
+}
+
+.chart {
+  padding: 10px 10px 6px;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 27px,
+      color-mix(in srgb, var(--bms-rule) 33%, transparent) 27px 28px
+    ),
+    var(--bms-sunken);
+}
+
+.caption {
+  margin: 0;
+  font-size: 12px;
+  color: var(--bms-muted);
+}
+
+/* fill(넓은 화면): 같은 행의 다른 칸(층별 전력 목록) 높이에 맞춰 그래프를 늘린다.
+ * contain: size로 그래프 자신은 행 높이를 늘리지 않게 해서, 목록의 마지막 줄(지하 1층)과 같이 끝난다. */
+@media (min-width: 1024px) {
+  .panel[data-fill] {
+    contain: size;
+    min-height: 180px;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  .panel[data-fill] .stats .now {
+    font-size: 17px;
+  }
+  .panel[data-fill] .chart {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    padding: 6px 8px 4px;
+  }
+  .panel[data-fill] .caption {
+    display: none;
+  }
+}

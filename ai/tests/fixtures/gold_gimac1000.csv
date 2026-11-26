@@ -1,0 +1,41 @@
+register,address,fc,count,type,scale,unit,pointId,labelKo,docKey,page,line,split
+30001,0,4,2,float32,1,V,volt_avg,평균 전압,gimac1000,1,20,dev
+30003,2,4,2,float32,1,A,curr_avg,평균 전류,gimac1000,1,21,sealed
+30005,4,4,2,float32,1,A,curr_a,A상 전류,gimac1000,1,22,dev
+30007,6,4,2,float32,1,A,curr_b,B상 전류,gimac1000,1,23,sealed
+30009,8,4,2,float32,1,A,curr_c,C상 전류,gimac1000,1,24,dev
+30011,10,4,2,float32,1,V,volt_a,A상 전압,gimac1000,1,25,sealed
+30013,12,4,2,float32,1,V,volt_b,B상 전압,gimac1000,1,26,dev
+30015,14,4,2,float32,1,V,volt_c,C상 전압,gimac1000,1,27,sealed
+30017,16,4,2,float32,1,V,volt_ab,AB상 선간전압,gimac1000,1,28,dev
+30019,18,4,2,float32,1,V,volt_bc,BC상 선간전압,gimac1000,1,29,sealed
+30021,20,4,2,float32,1,V,volt_ca,CA상 선간전압,gimac1000,1,30,dev
+30023,22,4,2,float32,1,PF,pf_total,역률,gimac1000,1,31,sealed
+30025,24,4,2,FLOAT32,1e-3,KW ,power_active_total,유효전력,gimac1000,1,32,dev
+30027,26,4,2,float32,0.001,kVAR,power_reactive_total,무효전력,gimac1000,1,33,sealed
+30029,28,4,2,float32,0.001,kVA,power_apparent_total,피상전력,gimac1000,1,34,dev
+30031,30,4,2,float32,1,Hz,freq,주파수,gimac1000,1,35,sealed
+30033,32,4,2,Float 32,0.001,kWh,energy_active_import,누적 전력량,gimac1000,1,36,dev
+30035,34,4,2,float32,0.001,kVARh,energy_reactive_import,무효전력량,gimac1000,1,37,sealed
+30037,36,4,2,float32,0.001,kVAh,energy_apparent,피상전력량,gimac1000,1,38,dev
+30039,38,4,2,float32,1,%,unclassified_30039,A상 부하율,gimac1000,1,39,sealed
+30041,40,4,2,float32,1,%,unclassified_30041,B상 부하율,gimac1000,1,40,dev
+30043,42,4,2,float32,1,%,unclassified_30043,C상 부하율,gimac1000,1,41,sealed
+30045,44,4,2,float32,0.001,kWh,energy_active_export,역방향 유효전력량,gimac1000,1,42,dev
+30047,46,4,2,float32,0.001,kVARh,energy_reactive_export,역방향 무효전력량,gimac1000,1,43,sealed
+30049,48,4,2,float32,0.001,kW,power_active_a,A상 유효전력,gimac1000,1,44,dev
+30051,50,4,2,float32,0.001,kW,power_active_b,B상 유효전력,gimac1000,1,45,sealed
+30053,52,4,2,float32,0.001,kW,power_active_c,C상 유효전력,gimac1000,1,46,dev
+30055,54,4,2,float32,0.001,kVAR,power_reactive_a,A상 무효전력,gimac1000,1,47,sealed
+30057,56,4,2,float32,0.001,kVAR,power_reactive_b,B상 무효전력,gimac1000,1,48,dev
+30059,58,4,2,float32,0.001,kVAR,power_reactive_c,C상 무효전력,gimac1000,1,49,sealed
+30061,60,4,2,float32,0.001,kVA,power_apparent_a,A상 피상전력,gimac1000,1,50,dev
+30063,62,4,2,float32,0.001,kVA,power_apparent_b,B상 피상전력,gimac1000,1,51,sealed
+30065,64,4,2,float32,0.001,kVA,power_apparent_c,C상 피상전력,gimac1000,1,52,dev
+30522,521,4,2,uint32,1,회,unclassified_30522,DI1 카운터,gimac1000,5,52,sealed
+30524,523,4,2,uint32,1,회,unclassified_30524,DI2 카운터,gimac1000,5,53,dev
+30526,525,4,1,int16,1,회,unclassified_30526,Error 1 카운터,gimac1000,5,54,sealed
+30531,530,4,1,int16,1,회,unclassified_30531,유효전력량 Giga 카운터,gimac1000,5,59,dev
+30532,531,4,1,int16,1,회,unclassified_30532,무효전력량 Giga 카운터,gimac1000,6,1,sealed
+30533,532,4,1,int16,1,회,unclassified_30533,피상전력량 Giga 카운터,gimac1000,6,2,dev
+30534,533,4,1,int16,1,회,unclassified_30534,역유효전력량 Giga 카운터,gimac1000,6,3,sealed

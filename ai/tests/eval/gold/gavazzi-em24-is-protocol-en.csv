@@ -1,0 +1,14 @@
+pointId,fc,address,type,wordOrder,scale,unit,page,where
+volt_a,3|4,0,int32,CDAB,0.1,V,8,Table 2.3-1 phys 0000h (300001); Volt*10 병합 칸; 워드 순서 LSW->MSW (p7)
+volt_b,3|4,2,int32,CDAB,0.1,V,8,Table 2.3-1 phys 0002h (300003); Volt*10 병합 칸; 워드 순서 LSW->MSW (p7)
+volt_c,3|4,4,int32,CDAB,0.1,V,8,Table 2.3-1 phys 0004h (300005); Volt*10 병합 칸; 워드 순서 LSW->MSW (p7)
+volt_ab,3|4,6,int32,CDAB,0.1,V,8,Table 2.3-1 phys 0006h (300007); Volt*10 병합 칸; 워드 순서 LSW->MSW (p7)
+volt_bc,3|4,8,int32,CDAB,0.1,V,8,Table 2.3-1 phys 0008h (300009); Volt*10 병합 칸; 워드 순서 LSW->MSW (p7)
+volt_ca,3|4,10,int32,CDAB,0.1,V,8,Table 2.3-1 phys 000Ah (300011); Volt*10 병합 칸; 워드 순서 LSW->MSW (p7)
+volt_avg,3|4,36,int32,CDAB,0.1,V,8,Table 2.3-1 phys 0024h (300037) V L-N 시스템값; Volt*10 병합 칸(L-N/L-L 두 줄); 워드 순서 LSW->MSW (p7)
+curr_a,3|4,12,int32,CDAB,0.001,A,8,Table 2.3-1 phys 000Ch (300013); Ampere*1000 병합 칸; 워드 순서 LSW->MSW (p7)
+curr_b,3|4,14,int32,CDAB,0.001,A,8,Table 2.3-1 phys 000Eh (300015); Ampere*1000 병합 칸; 워드 순서 LSW->MSW (p7)
+curr_c,3|4,16,int32,CDAB,0.001,A,8,Table 2.3-1 phys 0010h (300017); Ampere*1000 병합 칸; 워드 순서 LSW->MSW (p7)
+pf_total,3|4,53,int16,-,0.001,PF,8,Table 2.3-1 phys 0035h (300054) PF 시스템값; PF*1000 병합 칸(PF L1~시스템 네 줄)
+freq,3|4,55,int16,-,0.1,Hz,8,Table 2.3-1 phys 0037h (300056); Hz*10
+energy_active_import,3|4,62,int32,CDAB,0.1,kWh,8,Table 2.3-1 phys 003Eh (300063) kWh(+) TOT; kWh*10; 워드 순서 LSW->MSW (p7)

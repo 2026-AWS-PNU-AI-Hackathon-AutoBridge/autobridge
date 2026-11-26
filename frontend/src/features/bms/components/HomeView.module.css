@@ -1,0 +1,142 @@
+/* 홈: 3D 건물 | 요약. 색은 bms.module.css 테마 토큰만 쓴다. */
+
+.home {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--bms-text);
+}
+.title:focus {
+  outline: none;
+}
+.sub {
+  font-size: 13px;
+  color: var(--bms-muted);
+}
+
+.stage {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--bms-rule);
+  border-radius: var(--radius-panel);
+  background: var(--bms-panel);
+}
+
+.hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--bms-muted);
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.kpiWide {
+  grid-column: 1 / -1;
+}
+@media (max-width: 420px) {
+  .kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.stage {
+  box-shadow: var(--card-shadow, none);
+}
+
+.home .kpis {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+/* 지표 5개: 첫 지표(건물 순시 전력)가 두 칸을 써서 줄이 꽉 찬다 */
+.home .kpiWide {
+  grid-column: span 2;
+}
+.workspaceColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.buildingDetails {
+  border: 1px solid var(--bms-rule);
+  border-radius: var(--radius-panel);
+  background: var(--bms-panel);
+  padding: 20px;
+  min-width: 0;
+}
+.buildingDetails > summary {
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--bms-text);
+  padding: 4px;
+}
+.buildingDetails[open] > summary {
+  margin-bottom: 20px;
+}
+
+@media (max-width: 1100px) {
+  .workspaceColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .home .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 420px) {
+  .home .kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home .kpiWide {
+    grid-column: auto;
+  }
+}
+
+:global(.ab-app) .head {
+  gap: 8px;
+}
+:global(.ab-app) .title {
+  display: none;
+}
+.home {
+  container-type: inline-size;
+  gap: 16px;
+}
+:global(.ab-app) .home .kpis {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.home .kpis > button {
+  min-height: 90px;
+  padding: 12px;
+}
+.home .kpis > button > svg,
+.home .kpis > button > [role='status'] {
+  display: none;
+}
+@container (min-width: 1000px) {
+  :global(.ab-app) .home .kpis {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  :global(.ab-app) .home .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

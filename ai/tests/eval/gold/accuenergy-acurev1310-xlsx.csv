@@ -1,0 +1,21 @@
+pointId,fc,address,type,wordOrder,scale,unit,page,where
+volt_a,3,8202,float32,ABCD,1,V,4,sheet 'Real-time Parameters' row 9; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29)
+volt_b,3,8204,float32,ABCD,1,V,4,sheet 'Real-time Parameters' row 10; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29)
+volt_c,3,8206,float32,ABCD,1,V,4,sheet 'Real-time Parameters' row 11; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29)
+volt_ab,3,8210,float32,ABCD,1,V,4,sheet 'Real-time Parameters' row 13; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29)
+volt_bc,3,8212,float32,ABCD,1,V,4,sheet 'Real-time Parameters' row 14; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29)
+volt_ca,3,8214,float32,ABCD,1,V,4,sheet 'Real-time Parameters' row 15; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29)
+volt_avg,3,8200,float32,ABCD,1,V,4,sheet 'Real-time Parameters' row 8; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29) · Phase Average Voltage (L-N 평균)
+curr_a,3,8194,float32,ABCD,1,A,4,sheet 'Real-time Parameters' row 5; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29)
+curr_b,3,8196,float32,ABCD,1,A,4,sheet 'Real-time Parameters' row 6; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29)
+curr_c,3,8198,float32,ABCD,1,A,4,sheet 'Real-time Parameters' row 7; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29)
+freq,3,8216,float32,ABCD,1,Hz,4,sheet 'Real-time Parameters' row 16; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29)
+power_active_total,3,8218,float32,ABCD,0.001,W,4,sheet 'Real-time Parameters' row 17; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29)
+power_active_a,3,8220,float32,ABCD,0.001,W,4,sheet 'Real-time Parameters' row 18; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29)
+power_active_b,3,8222,float32,ABCD,0.001,W,4,sheet 'Real-time Parameters' row 19; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29)
+power_active_c,3,8224,float32,ABCD,0.001,W,4,sheet 'Real-time Parameters' row 20; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29)
+power_apparent_total,3,8226,float32,ABCD,0.001,VA,4,sheet 'Real-time Parameters' row 21; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29)
+power_reactive_total,3,8234,float32,ABCD,0.001,var,4,sheet 'Real-time Parameters' row 25; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29)
+pf_total,3,8242,float32,ABCD,1,,4,sheet 'Real-time Parameters' row 29; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29) · 단위 칸 No unit
+energy_active_import,3,8270,int32,ABCD,0.001,Wh,5,sheet 'Energy Reading' row 9; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29) · Energy by Phase 블록 Total Active Energy Imported
+energy_active_export,3,8262,int32,ABCD,0.001,Wh,5,sheet 'Energy Reading' row 5; 블록 0x03 Read · 주소 0-based PDU (sheet 'Data Types' row 30) · ABCD (sheet 'Data Types' row 29) · Energy by Phase 블록 Total Active Energy Exported

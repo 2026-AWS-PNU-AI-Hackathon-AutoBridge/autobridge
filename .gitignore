@@ -1,0 +1,41 @@
+# 로컬 실행 산출물 (scripts/dev.sh)
+.local/
+
+# 편집기 · OS · 도구 설정
+.claude/
+.idea/
+.vscode/
+.DS_Store
+*.swp
+
+# 비밀 · 로컬 설정 (값 없는 .env.example · 화면 빌드 설정 .env.development · .env.production은 추적)
+.env
+.env.*
+!.env.example
+!.env.production
+!.env.development
+
+# 의존성 · 빌드 결과
+node_modules/
+dist/
+build/
+.gradle/
+cdk.out/
+cdk-outputs.json
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage/
+htmlcov/
+
+# 시험 결과
+test-results/
+playwright-report/
+blob-report/
+
+# 로그
+*.log

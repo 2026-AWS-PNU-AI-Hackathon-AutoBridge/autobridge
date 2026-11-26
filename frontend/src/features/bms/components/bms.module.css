@@ -1,0 +1,1556 @@
+/*
+ * BMS 대시보드 전용 스타일.
+ * - 전역 규칙(globals.css의 header, p, h1, .notice 등)은 요소 선택자라서
+ *   여기의 클래스 선택자가 항상 우선한다. BMS 안에서는 <header>를 쓰지 않는다.
+ * - 상태 색은 [data-status]로 --tone 변수에 넣고, 모양(●▲○◆)과 글자를 함께 쓴다.
+ */
+
+/*
+ * 색 토큰. 셸과 BMS 화면이 함께 쓴다.
+ */
+.root,
+.themeScope {
+  /* 설비 종류 색(equipment.ts). 상태 색(초록 · 노랑 · 회색 · 빨강)과 겹치지 않는 색을 고르고,
+     아이콘 모양으로도 구분한다. */
+  --bms-eq-electric: #e67700;
+  --bms-duct: #0c8599;
+  --bms-eq-pump: #1971c2;
+  --bms-eq-battery: #6741d9;
+  --bms-eq-generator: #8d5524;
+  --bms-surface: #ffffff;
+  --bms-panel: #ffffff;
+  --bms-raised: #f5f5fa;
+  --bms-sunken: #f5f5fa;
+  --bms-rule: #ececf2;
+  --bms-rule-strong: #dcdce6;
+  --bms-text: #1c1d21;
+  --bms-text-soft: #50506b;
+  --bms-muted: #62627d; /* WCAG AA: 옅은 배경(#f5f5fa · 상태 칩)에서도 4.5:1 */
+  --bms-accent: #2d58e6; /* WCAG AA: 흰 글자 · 흰 바탕 · 옅은 강조 바탕 모두 4.5:1 */
+  --bms-accent-strong: #3458cc;
+  --bms-accent-dim: #9698d6;
+  --bms-on-accent: #ffffff;
+  --bms-thumb: #ffffff;
+  --bms-notice: #9a610d;
+  --bms-overlay: #fffffff5;
+  --bms-overlay-solid: #ffffff;
+  --bms-shadow: #1c1d2112;
+  --bms-backdrop: #1c1d2166;
+  --bms-normal: #1b7045;
+  --bms-warning: #996508;
+  --bms-offline: #70708e;
+  --bms-fault: #b52a3f;
+  --iso-ground: #ececf2;
+  --iso-top: #ffffff;
+  --iso-top-hover: #eef0ff;
+  --iso-top-selected: #dce4ff;
+  --iso-right: #d8dbea;
+  --iso-front: #e9ebf5;
+  --iso-edge: #b4bad0;
+  --iso-stroke: #929ab8;
+  --iso-shadow: #1c1d2120;
+  --iso-window: var(--bms-accent);
+  /* 상단 상태 줄(크롬) */
+  --bms-chrome-bg: #ffffff;
+  --bms-chrome-text: var(--bms-text);
+  --bms-chrome-muted: var(--bms-muted);
+  --bms-chrome-rule: var(--bms-rule);
+  --bms-chrome-pill: transparent;
+  --bms-chrome-pill-text: var(--bms-chrome-text);
+  --bms-chrome-pill-muted: var(--bms-chrome-muted);
+  --bms-meter-font: var(--font-body);
+  --bms-accent-soft: color-mix(in srgb, var(--bms-accent) 14%, transparent);
+  --bms-radius: 6px;
+  --bms-gap: 16px;
+  /* 셸 공통 모양 토큰(global.css가 쓴다) */
+  --radius: 6px;
+  --radius-panel: 8px;
+  --radius-dialog: 12px;
+  --card-shadow: none;
+  --theme-table-background: var(--bms-raised);
+  --theme-row-background: var(--bms-panel);
+}
+
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* notice: 알림 띠 자리(지금은 비어 있음 — 줄 간격을 그대로 두려고 남김) */
+  grid-template-areas: 'theme' 'status' 'notice' 'jump' 'nav' 'main' 'side';
+  align-items: start;
+  gap: 20px 32px;
+  color: var(--bms-text);
+}
+
+/* 태블릿: 층 선택 | 상세, 경보·제어는 아래 */
+@media (min-width: 768px) {
+  .root {
+    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-areas: 'theme theme' 'status status' 'notice notice' 'nav main' 'side side';
+    gap: 24px 32px;
+  }
+}
+
+/* 넓은 화면: 층 선택 | 상세 | 경보·제어. globals.css의 main 폭(1080px)을 BMS 안에서만 넓힌다. */
+@media (min-width: 1280px) {
+  .root {
+    --bms-wide: min(1480px, calc(100vw - 64px));
+    width: var(--bms-wide);
+    margin-inline: calc((100% - var(--bms-wide)) / 2);
+    grid-template-columns: 280px minmax(0, 1fr) 360px;
+    grid-template-areas: 'theme theme theme' 'status status status' 'notice notice notice' 'nav main side';
+  }
+}
+
+/* ---------- 상태 톤 ---------- */
+
+.tone {
+  --tone: var(--bms-muted);
+}
+.tone[data-status='normal'] {
+  --tone: var(--bms-normal);
+}
+.tone[data-status='warning'] {
+  --tone: var(--bms-warning);
+}
+.tone[data-status='offline'] {
+  --tone: var(--bms-offline);
+}
+.tone[data-status='fault'] {
+  --tone: var(--bms-fault);
+}
+
+/* 상태 모양: 정상 ● / 경보 ▲ / 통신 끊김 ○ / 값 이상 ◆ / 설비 없음 빈 사각 */
+.glyph {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--tone);
+  border-radius: 50%;
+}
+.glyph[data-status='warning'] {
+  width: 12px;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.glyph[data-status='offline'] {
+  background: transparent;
+  border: 2px solid var(--tone);
+}
+.glyph[data-status='fault'] {
+  border-radius: 1px;
+  transform: rotate(45deg) scale(0.86);
+}
+.glyph[data-status='none'] {
+  background: transparent;
+  border: 1px dashed var(--bms-muted);
+  border-radius: 1px;
+}
+
+/* ---------- 공통 ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--bms-rule-strong);
+  border-radius: var(--radius);
+  background: var(--bms-raised);
+  color: var(--bms-text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.button:hover:not(:disabled) {
+  border-color: var(--bms-accent);
+}
+.button:disabled {
+  cursor: progress;
+  opacity: 0.55;
+}
+.button:focus-visible,
+.floor:focus-visible {
+  outline: 3px solid var(--bms-accent);
+  outline-offset: 2px;
+}
+
+.buttonGhost {
+  composes: button;
+  border-color: transparent;
+  background: transparent;
+  color: var(--bms-muted);
+}
+.buttonGhost:hover:not(:disabled) {
+  color: var(--bms-text);
+}
+
+.panelActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.floorKw {
+  font-family: var(--bms-meter-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--bms-text);
+}
+
+.message {
+  margin: 0;
+  color: var(--bms-muted);
+  font-size: 15px;
+}
+
+.alert {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--bms-fault) 40%, transparent);
+  border-left: 3px solid var(--bms-fault);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bms-fault) 7%, transparent);
+}
+.alert .message {
+  color: var(--bms-text);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- 왼쪽: 건물 단면 ---------- */
+
+.aside {
+  grid-area: nav;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.sideTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--bms-text);
+}
+
+.building {
+  position: relative;
+  padding: 0 0 0 28px;
+}
+
+/* 전력 간선(라이저): 옥상에서 지면까지 이어지는 세로 선 */
+.building::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: 10px;
+  left: 9px;
+  width: 2px;
+  background: var(--bms-rule-strong);
+}
+
+.roof {
+  height: 6px;
+  margin: 0 18% 6px 12%;
+  border-radius: 3px 3px 0 0;
+  background: var(--bms-rule);
+}
+
+.floors {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.floorRow {
+  position: relative;
+}
+
+/* 간선에서 층으로 나가는 분기점 */
+.tap {
+  position: absolute;
+  top: 50%;
+  left: -28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--bms-rule-strong);
+  border-radius: 4px;
+  background: var(--bms-panel);
+  transform: translateY(-50%);
+}
+.tap::after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  width: 8px;
+  height: 2px;
+  background: var(--bms-rule-strong);
+}
+
+.floor {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px;
+  border: 1px solid var(--bms-rule);
+  border-radius: var(--radius);
+  background: var(--bms-panel);
+  color: var(--bms-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.floor:hover {
+  border-color: color-mix(in srgb, var(--bms-accent) 60%, transparent);
+}
+.floor[aria-pressed='true'] {
+  border-color: var(--bms-accent);
+  background: color-mix(in srgb, var(--bms-accent) 8%, transparent);
+  box-shadow: inset 3px 0 0 var(--bms-accent);
+}
+
+.floorName {
+  font-family: var(--bms-meter-font);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.floorUsage {
+  grid-column: 1;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--bms-muted);
+}
+.floorMeta {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.floorCount {
+  color: var(--bms-muted);
+}
+.floorStatus {
+  font-weight: 600;
+  color: var(--tone);
+}
+
+/* 선택한 층에서 오른쪽 설비 영역으로 이어지는 급전선 */
+@media (min-width: 768px) {
+  .floor[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: 33px;
+    height: 2px;
+    background: var(--bms-accent);
+    transform-origin: left center;
+    animation: feed 220ms ease-out;
+  }
+}
+@keyframes feed {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.ground {
+  height: 6px;
+  margin: 8px -6px 0 -28px;
+  border-radius: 0 0 3px 3px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--bms-rule-strong) 0 4px,
+    var(--bms-rule) 4px 8px
+  );
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--bms-rule);
+  list-style: none;
+  font-size: 13px;
+  color: var(--bms-muted);
+}
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- 오른쪽: 선택 층 설비 ---------- */
+
+.panel {
+  grid-area: main;
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--bms-rule);
+  border-radius: var(--radius-panel);
+  background: var(--bms-surface);
+}
+@media (min-width: 768px) {
+  .panel {
+    min-height: 420px;
+    padding: 24px;
+  }
+}
+
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--bms-rule);
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--bms-text);
+}
+.panelSub {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--bms-muted);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--bms-muted);
+}
+.summary li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.summary strong {
+  font-family: var(--bms-meter-font);
+  font-weight: 600;
+  color: var(--bms-text);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+
+/* ---------- 설비 카드 ---------- */
+
+.card {
+  display: grid;
+  gap: 16px;
+  padding: 16px 18px 14px 20px;
+  border: 1px solid var(--bms-rule);
+  border-radius: var(--radius);
+  background: var(--bms-panel);
+  box-shadow: inset 3px 0 0 var(--tone);
+  scroll-margin-top: 24px;
+}
+/* 핀·경보 패널에서 이동했을 때 해당 카드 강조 */
+.card:target,
+.card[data-flash='true'] {
+  outline: 2px solid var(--bms-accent);
+  outline-offset: 2px;
+}
+.card:focus {
+  outline: 2px solid var(--bms-accent);
+  outline-offset: 2px;
+}
+.card[data-status='normal'] {
+  box-shadow: inset 3px 0 0 var(--bms-rule-strong);
+}
+.card[data-status='warning'],
+.card[data-status='fault'] {
+  border-color: color-mix(in srgb, var(--tone) 45%, var(--bms-rule));
+}
+
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cardName {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--bms-text);
+}
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--bms-muted);
+}
+.deviceId {
+  font-family: var(--bms-meter-font);
+  letter-spacing: 0.02em;
+}
+
+.chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border: 1px solid color-mix(in srgb, var(--tone) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  color: var(--tone);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.metrics {
+  display: grid;
+  gap: 12px;
+}
+.hero,
+.secondaryList {
+  margin: 0;
+}
+
+.hero dt,
+.secondary dt {
+  font-size: 13px;
+  color: var(--bms-muted);
+}
+.hero dd,
+.secondary dd {
+  margin: 0;
+  font-family: var(--bms-meter-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hero dd {
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--bms-text);
+}
+.secondaryList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  justify-content: start;
+  gap: 4px 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--bms-rule);
+}
+.secondary dd {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.unit {
+  margin-left: 4px;
+  font-size: max(11px, 0.55em);
+  font-weight: 400;
+  color: var(--bms-muted);
+}
+.secondary .unit {
+  font-size: max(11px, 0.75em);
+}
+.empty {
+  color: var(--bms-muted);
+}
+
+.cardTrend {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: var(--bms-sunken);
+}
+.cardTrendLabel {
+  font-size: 12px;
+  color: var(--bms-muted);
+  white-space: nowrap;
+}
+
+.cardFoot {
+  margin: 0;
+  font-size: 13px;
+  color: var(--bms-muted);
+}
+.cardFoot[data-status='offline'] {
+  color: var(--bms-text);
+}
+
+/* 수신 신선도 (5초 넘으면 지연, 15초 넘으면 끊김). 글자를 함께 써서 색만으로 구분하지 않는다. */
+.fresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--bms-rule);
+}
+.fresh::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.fresh[data-fresh='live'] {
+  color: var(--bms-normal);
+}
+.fresh[data-fresh='delayed'] {
+  color: var(--bms-warning);
+  border-color: color-mix(in srgb, var(--bms-warning) 50%, transparent);
+}
+.fresh[data-fresh='stale'] {
+  color: var(--bms-offline);
+  border-style: dashed;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fresh[data-fresh='live']::before {
+    animation: freshPulse 1.6s ease-in-out infinite;
+  }
+}
+@keyframes freshPulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (max-width: 420px) {
+  .secondaryList {
+    grid-template-columns: repeat(2, minmax(0, auto));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floor[aria-pressed='true']::after {
+    animation: none;
+  }
+}
+
+/* ---------- 설비 종류 아이콘 ---------- */
+
+.kindIcon {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+}
+.cardName .kindIcon {
+  margin-right: 6px;
+  color: var(--bms-accent);
+}
+.runState[data-running='true'] {
+  color: var(--bms-normal);
+}
+.runState[data-running='false'] {
+  color: var(--bms-muted);
+}
+
+/* ---------- 입체 층 평면 ---------- */
+
+.plan {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.planStage {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin: 8px auto 0;
+  animation: planIn 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes planIn {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.planSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ghostSlab polygon {
+  fill: none;
+  stroke: var(--bms-rule);
+  stroke-width: 0.4;
+  stroke-dasharray: 1.4 1.2;
+}
+
+.slabTop {
+  fill: var(--iso-top);
+  stroke: var(--iso-stroke);
+  stroke-width: 0.5;
+}
+.slabRight {
+  fill: var(--iso-right);
+  stroke: var(--iso-edge);
+  stroke-width: 0.4;
+}
+.slabFront {
+  fill: var(--iso-front);
+  stroke: var(--iso-edge);
+  stroke-width: 0.4;
+}
+
+.room {
+  fill: color-mix(in srgb, var(--iso-window) 5%, transparent);
+  stroke: color-mix(in srgb, var(--iso-window) 40%, transparent);
+  stroke-width: 0.45;
+}
+.roomCore {
+  fill: var(--bms-rule);
+  fill-opacity: 0.55;
+  stroke: var(--bms-rule-strong);
+  stroke-width: 0.4;
+}
+
+.pinFoot {
+  fill: var(--iso-shadow);
+}
+
+/* ---------- 전기 샤프트(수직 간선) ---------- */
+.riser line {
+  stroke: var(--bms-eq-electric);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+.riser .riserBelow {
+  stroke-dasharray: 1.2 1.2;
+  stroke-opacity: 0.6;
+}
+.riserBox {
+  fill: var(--bms-panel, #fff);
+  stroke: var(--bms-eq-electric);
+  stroke-width: 0.6;
+}
+.planOverlay {
+  position: absolute;
+  inset: 0;
+}
+
+.roomLabel,
+.roomLabelCore {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.roomLabel {
+  color: var(--bms-text-soft);
+}
+.roomLabelCore {
+  color: var(--bms-muted);
+  font-size: 11px;
+}
+
+/* 설비 핀: 머리 = 설비 종류 아이콘, 테두리 색 + 태그 = 상태 */
+.pin {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -100%);
+  color: var(--bms-text);
+  text-decoration: none;
+}
+.pin::after {
+  content: '';
+  order: 1;
+  width: 2px;
+  height: 14px;
+  background: var(--tone);
+}
+.pin:hover,
+.pin:focus-visible {
+  z-index: 3;
+}
+.pin:focus-visible {
+  outline: 3px solid var(--bms-accent);
+  outline-offset: 3px;
+  border-radius: var(--radius);
+}
+
+.pinHead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--tone);
+  border-radius: var(--radius);
+  background: var(--bms-overlay-solid);
+  color: var(--tone);
+}
+.pin[data-status='offline'] .pinHead {
+  border-style: dashed;
+}
+.pinHead .kindIcon {
+  width: 15px;
+  height: 15px;
+}
+
+.newBadge {
+  position: absolute;
+  right: calc(100% + 4px);
+  top: -12px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--bms-accent);
+  color: var(--bms-on-accent);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.pinTag {
+  position: absolute;
+  top: 4px;
+  left: calc(100% + 4px);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent);
+  border-radius: 4px;
+  background: var(--bms-overlay);
+  color: var(--tone);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.pinTag .glyph {
+  width: 7px;
+  height: 7px;
+}
+.pinTag .glyph[data-status='warning'] {
+  width: 8px;
+}
+
+.pinTip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  display: grid;
+  gap: 1px;
+  width: max-content;
+  max-width: 200px;
+  padding: 8px 10px;
+  border: 1px solid var(--bms-rule-strong);
+  border-radius: var(--radius);
+  background: var(--bms-overlay-solid);
+  box-shadow: 0 8px 24px var(--bms-shadow);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 120ms ease-out,
+    transform 120ms ease-out;
+}
+.pinTip[data-align='start'] {
+  left: -4px;
+  transform: translate(0, 4px);
+}
+.pinTip[data-align='end'] {
+  left: auto;
+  right: -4px;
+  transform: translate(0, 4px);
+}
+.pin:hover .pinTip,
+.pin:focus-visible .pinTip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.pin:hover .pinTip[data-align='start'],
+.pin:focus-visible .pinTip[data-align='start'],
+.pin:hover .pinTip[data-align='end'],
+.pin:focus-visible .pinTip[data-align='end'] {
+  transform: translate(0, 0);
+}
+.pinTipName {
+  font-size: 13px;
+  font-weight: 700;
+}
+.pinTipValue {
+  font-family: var(--bms-meter-font);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pinTipMeta {
+  font-size: 12px;
+  color: var(--tone);
+}
+
+.planCaption {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--bms-muted);
+}
+.planLegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+.planLegend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ---------- 층 합계 ---------- */
+
+.totals {
+  display: grid;
+  gap: 12px;
+  padding: 16px 0;
+  border-top: 1px solid var(--bms-rule);
+  border-bottom: 1px solid var(--bms-rule);
+}
+.totalsHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.totalsTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--bms-text);
+}
+.totalsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px 0;
+  margin: 0;
+}
+.total {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 0 16px;
+  border-left: 1px solid var(--bms-rule);
+}
+.total dt {
+  font-size: 13px;
+  color: var(--bms-muted);
+}
+.total dd {
+  margin: 0;
+}
+.totalValue {
+  font-family: var(--bms-meter-font);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.totalBasis {
+  font-size: 12px;
+  color: var(--bms-muted);
+}
+.rangeSep {
+  margin: 0 4px;
+  font-size: 0.7em;
+  color: var(--bms-muted);
+}
+
+@media (max-width: 480px) {
+  .totalsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .total {
+    padding: 0 10px;
+  }
+  .totalValue {
+    font-size: 22px;
+  }
+  .roomLabel {
+    font-size: 11px;
+  }
+  .roomLabelCore {
+    display: none;
+  }
+  .pinHead {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planStage {
+    animation: none;
+  }
+  .pinTip {
+    transition: none;
+  }
+}
+
+.wallLeft,
+.wallRight {
+  stroke: var(--iso-stroke);
+  stroke-width: 0.4;
+}
+.wallLeft {
+  fill: color-mix(in srgb, var(--iso-window) 4%, transparent);
+}
+.wallRight {
+  fill: color-mix(in srgb, var(--iso-window) 8%, transparent);
+}
+
+/* 좁은 화면: 핀 태그는 상태 모양만 남긴다. 상태 글자는 툴팁·접근 이름·범례·카드에 있다. */
+@media (max-width: 480px) {
+  .pinTag {
+    padding: 0 4px;
+    font-size: 0;
+    gap: 0;
+  }
+  .pinTag .glyph {
+    width: 8px;
+    height: 8px;
+  }
+}
+
+/* ---------- 카드 하단 제어 요청 ---------- */
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--bms-rule);
+}
+
+.cardActions .button:disabled {
+  cursor: not-allowed;
+}
+
+.buttonAccent {
+  composes: button;
+  border-color: var(--bms-accent);
+  background: var(--bms-accent);
+  color: var(--bms-on-accent);
+  font-weight: 700;
+}
+.buttonAccent:hover:not(:disabled) {
+  border-color: var(--bms-accent-strong);
+  background: var(--bms-accent-strong);
+}
+
+/* 시연 주입 표시 */
+.injectTag {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border: 1px dashed var(--bms-notice);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--bms-notice) 10%, transparent);
+  color: var(--bms-notice);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* 층 평면 핀: 아이콘 색 = 설비 종류(equipment.ts), 테두리·태그 = 상태 */
+.pin[data-eq='electric'] .pinHead .kindIcon,
+.planEq[data-eq='electric'] .kindIcon {
+  color: var(--bms-eq-electric);
+}
+.pin[data-eq='pump'] .pinHead .kindIcon,
+.planEq[data-eq='pump'] .kindIcon {
+  color: var(--bms-eq-pump);
+}
+.pin[data-eq='battery'] .pinHead .kindIcon,
+.planEq[data-eq='battery'] .kindIcon {
+  color: var(--bms-eq-battery);
+}
+.pin[data-eq='generator'] .pinHead .kindIcon,
+.planEq[data-eq='generator'] .kindIcon {
+  color: var(--bms-eq-generator);
+}
+
+/*
+ * ---------- 셸 안 배치 ----------
+ * data-layout: full = 층 선택 | 본문(BMS 현황), wide = 본문 한 칸(그 밖의 보기)
+ */
+.root {
+  grid-template-areas: 'status' 'notice' 'jump' 'nav' 'main' 'side';
+}
+
+.root[data-layout='wide'] {
+  grid-template-areas: 'status' 'notice' 'main';
+}
+@media (min-width: 768px) {
+  .root[data-layout='full'] {
+    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-areas: 'status status' 'notice notice' 'nav main' 'side side';
+  }
+
+  .root[data-layout='wide'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'status' 'notice' 'main';
+  }
+}
+@media (min-width: 1280px) {
+  .root {
+    width: auto;
+    margin-inline: 0;
+  }
+  .root[data-layout='full'] {
+    grid-template-columns: 300px minmax(0, 1fr) 340px;
+    grid-template-areas: 'status status status' 'notice notice notice' 'nav main side';
+    gap: 20px 24px;
+  }
+}
+/* 사이드바(248px)를 빼면 1680px 미만에서는 세 칸이 좁아 경보·제어를 아래로 내린다 */
+@media (min-width: 1280px) and (max-width: 1679px) {
+  .root[data-layout='full'] {
+    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-areas: 'status status' 'notice notice' 'nav main' 'side side';
+  }
+}
+
+.root {
+  row-gap: 12px;
+}
+:global(.ab-app) .root[data-layout='wide'] {
+  grid-template-areas: 'status' 'main';
+}
+:global(.ab-app) .root[data-layout='wide'] > .panel {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  min-height: 0;
+}
+:global(.ab-app) .root[data-layout='full'] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'status' 'jump' 'nav' 'main' 'side';
+}
+@media (min-width: 1024px) {
+  :global(.ab-app) .root[data-layout='full'] {
+    grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-areas: 'status status' 'jump jump' 'nav main' 'side side';
+  }
+}
+
+/* ---------- 층 상세: 평면 + 오른쪽 위 층 합계 주석, 아래 설비 요약 ---------- */
+.floorDetail {
+  container-type: inline-size;
+}
+.planWithNote {
+  position: relative;
+}
+.totals[data-compact] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  width: 232px;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--bms-rule);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bms-panel) 88%, transparent);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.06);
+  backdrop-filter: blur(2px);
+}
+.totals[data-compact] .totalsTitle {
+  font-size: 13px;
+}
+.totals[data-compact] .totalsGrid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.totals[data-compact] .total {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 8px;
+  padding: 5px 0;
+  border-left: 0;
+  border-top: 1px solid var(--bms-rule);
+}
+.totals[data-compact] .total:first-child {
+  border-top: 0;
+}
+.totals[data-compact] .total dt {
+  grid-column: 1;
+  font-size: 12px;
+}
+.totals[data-compact] .totalValue {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 15px;
+  text-align: right;
+}
+.totals[data-compact] .totalValue .unit {
+  font-size: 11px;
+}
+.totals[data-compact] .totalBasis {
+  grid-column: 1;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.totals[data-compact] .summary {
+  gap: 2px 10px;
+  font-size: 12px;
+}
+/* 좁으면 평면을 가리지 않게 아래로 내린다 */
+@container (max-width: 640px) {
+  .totals[data-compact] {
+    position: static;
+    width: auto;
+    margin-top: 8px;
+    box-shadow: none;
+  }
+}
+
+.digest {
+  display: grid;
+  gap: 10px;
+  padding: 16px 0;
+  border-top: 1px solid var(--bms-rule);
+  border-bottom: 1px solid var(--bms-rule);
+}
+.digestList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  align-items: start;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.digestItem {
+  border: 1px solid var(--bms-rule);
+  border-radius: var(--radius);
+  background: var(--bms-panel);
+  box-shadow: inset 3px 0 0 var(--tone);
+  scroll-margin-top: 24px;
+}
+.digestItem[data-flash='true'] {
+  outline: 2px solid var(--tone);
+  outline-offset: 2px;
+}
+.digestRow {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 12px 8px 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.digestRow:hover {
+  background: color-mix(in srgb, var(--tone) 6%, transparent);
+}
+.digestRow:focus-visible {
+  outline: 2px solid var(--bms-focus, var(--tone));
+  outline-offset: -2px;
+}
+.digestHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.digestName {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--bms-text);
+}
+.digestHead .chip {
+  padding: 0 8px;
+  font-size: 12px;
+}
+.digestValues {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.digestValues dt {
+  font-size: 11px;
+  color: var(--bms-muted);
+}
+.digestValues dd {
+  margin: 0;
+  font-family: var(--bms-meter-font);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--bms-text);
+}
+.digestValues dd .unit {
+  font-size: 11px;
+}
+.digestMore {
+  justify-self: start;
+  padding: 4px 12px;
+  border: 1px solid var(--bms-rule);
+  border-radius: 999px;
+  background: var(--bms-panel);
+  color: var(--bms-accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.digestMore:hover {
+  border-color: var(--bms-accent);
+}
+.digestMore:focus-visible {
+  outline: 2px solid var(--bms-accent);
+  outline-offset: 2px;
+}
+
+/*
+ * ---------- BMS 현황: 관제판(첫 화면) + 아래 전체 설비 상세 ----------
+ * .screen = 첫 화면. 넓은 화면에서 창 높이(--bms-fit-h, useFitHeight가 잼)에 딱 맞추고 칸 안 스크롤도 없다.
+ * 좁은 화면에서는 display: contents라 .root 격자에 그대로 놓인다.
+ * .floorCards = 첫 화면 아래, 그 층 모든 설비의 전체 카드. [더 보기]·설비 요약·평면 핀이 여기로 내려온다.
+ */
+.screen {
+  display: contents;
+}
+.floorBoard {
+  display: grid;
+  gap: 16px;
+}
+.floorCards {
+  grid-area: side;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--bms-rule);
+  border-radius: var(--radius-panel);
+  background: var(--bms-surface);
+  /* 위쪽 고정 머리말(약 60px)에 제목이 가리지 않게 */
+  scroll-margin-top: 76px;
+}
+.floorCards:focus {
+  outline: none;
+}
+.floorCardsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--bms-rule);
+}
+.digestTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+@media (min-width: 1024px) {
+  /* 셸의 아래 여백(채팅 버튼 자리 88px)을 줄여 첫 화면 아래로 빈 스크롤이 생기지 않게 */
+  :global(#app-content):has(.root[data-fit]) {
+    padding-bottom: 12px;
+  }
+  /* 위쪽 레이아웃 규칙(embedded·products, 선택자 우선순위 0,3,0)보다 앞서도록 속성을 겹쳐 쓴다 */
+  .root[data-fit][data-fit][data-fit] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+    gap: 16px;
+  }
+  .root[data-fit] > .screen {
+    display: grid;
+    height: var(--bms-fit-h, auto);
+    grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: 'status status' 'nav main';
+    align-items: stretch;
+    gap: 12px 16px;
+    min-width: 0;
+  }
+  .root[data-fit] > .floorCards {
+    grid-area: auto;
+  }
+  /* 왼쪽: 3D는 층 목록을 빼고 남은 높이를 다 쓴다(BuildingView fill). 칸 안 스크롤 없음 */
+  .root[data-fit] .screen > .aside {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .root[data-fit] .screen > .aside > * {
+    flex: none;
+  }
+  .root[data-fit] .screen > .aside > :nth-child(2) {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .root[data-fit] .screen > .aside > .legend {
+    display: none;
+  }
+  .root[data-fit] .screen > .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    padding: 14px 18px;
+    overflow: hidden;
+  }
+  .root[data-fit] .screen > .panel > .panelHead {
+    flex: none;
+    padding-bottom: 10px;
+  }
+  .root[data-fit] .screen > .panel > .floorBoard {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: 'plan' 'digest';
+    gap: 10px;
+  }
+  .root[data-fit] .floorDetail {
+    grid-area: plan;
+    min-height: 0;
+    container-type: size;
+  }
+  /* 오른쪽 위 주석(232px) 자리를 비워 두고 평면은 남은 폭 가운데에 둔다 */
+  .root[data-fit] .planWithNote {
+    height: 100%;
+    padding-right: 248px;
+  }
+  .root[data-fit] .floorDetail .plan {
+    height: 100%;
+    align-content: start;
+    gap: 4px;
+  }
+  /* 평면은 남은 높이에 맞춰 줄인다(설명 줄 약 56px 제외). 비율은 FloorPlan이 --plan-ratio로 준다. */
+  .root[data-fit] .floorDetail .planStage {
+    width: min(100%, 760px, calc((100cqh - 56px) * var(--plan-ratio, 1.3)));
+    margin: 0 auto;
+  }
+  .root[data-fit] .floorDetail .planCaption {
+    font-size: 12px;
+  }
+  /* 층 목록은 한 줄씩 */
+  .root[data-fit] .floor {
+    min-height: 0;
+    padding: 5px 12px;
+  }
+  .root[data-fit] .floorName {
+    font-size: 15px;
+  }
+  .root[data-fit] .floorUsage {
+    display: none;
+  }
+  .root[data-fit] .floors {
+    gap: 4px;
+  }
+  .root[data-fit] .floorMeta {
+    grid-row: 1;
+    grid-auto-flow: column;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .root[data-fit] .digest {
+    grid-area: digest;
+    min-height: 0;
+    gap: 8px;
+    padding: 10px 0 0;
+    border-bottom: 0;
+    align-content: start;
+    overflow: hidden;
+  }
+  .root[data-fit] .digestList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+}

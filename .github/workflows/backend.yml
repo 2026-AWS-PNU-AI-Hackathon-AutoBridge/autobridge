@@ -1,0 +1,273 @@
+# backend/ 검사(deploy: false) · 배포(deploy: true). ci.yml이 부름. 계약은 ../docs/contracts(build.gradle.kts 기본값)
+name: backend
+
+on:
+  workflow_call:
+    inputs:
+      deploy:
+        description: true면 배포 단계(prepare → publish → deploy → smoke → rollback)만, false면 검사만
+        type: boolean
+        default: false
+      ref:
+        description: 배포할 커밋 SHA = 이미지 태그 (수동 롤백이면 그 커밋)
+        type: string
+        default: ''
+    outputs:
+      contract:
+        description: 계약 시험 결과 success | failure | cancelled (안 돌았으면 빈 값, 규약 라벨용)
+        value: ${{ jobs.contract.outputs.result }}
+
+permissions:
+  contents: read
+
+env:
+  REF: ${{ inputs.ref || github.sha }}
+
+jobs:
+  check:
+    name: 형식 · 단위 · 통합 · 계약 시험 · jar · 상태 확인
+    if: ${{ !inputs.deploy && github.event_name != 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            backend/*.gradle*
+            backend/gradle/wrapper/gradle-wrapper.properties
+      - name: Verify format, tests and jar
+        run: ./gradlew spotlessCheck test integrationTest contractTest bootJar
+      - name: Check application health
+        run: |
+          java -jar build/libs/*.jar --spring.profiles.active=local > server.log 2>&1 &
+          for _ in $(seq 1 30); do
+            if curl --fail --silent http://localhost:8080/api/actuator/health/liveness >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat server.log
+          exit 1
+
+  contract:
+    name: 계약 시험
+    outputs:
+      result: ${{ steps.result.outputs.result }}
+    if: ${{ !inputs.deploy && github.event_name != 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+      - name: 응답 · 상태 코드가 계약과 맞는지 · 계약 operation = 컨트롤러 매핑 (계약 = ../docs/contracts)
+        run: ./gradlew contractTest
+      - id: result
+        if: always()
+        name: 결과 기록 (규약 라벨용)
+        working-directory: .
+        env:
+          STATUS: ${{ job.status }}
+        run: echo "result=$STATUS" >> "$GITHUB_OUTPUT"
+
+  image:
+    name: 이미지 빌드 · 취약점
+    if: ${{ !inputs.deploy && github.event_name != 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+      - run: ./gradlew bootJar
+      - name: 이미지 빌드 (ECS 작업이 X86_64라 linux/amd64)
+        run: docker build --platform linux/amd64 -t "autobridge-backend:$GITHUB_SHA" .
+      - name: 이미지 취약점 (PR에서는 CRITICAL · HIGH면 실패)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        continue-on-error: ${{ github.event_name != 'pull_request' }}
+        with:
+          image-ref: autobridge-backend:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+
+  # ---------- 배포 (deploy: true — ci.yml이 main 푸시 · 수동 롤백에서 backend 검사 · infra 배포 뒤에 부름) ----------
+  prepare:
+    name: 지금 배포된 태그 기록 (롤백용)
+    if: ${{ inputs.deploy && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (vars.DEPLOY_FREEZE != 'true' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    environment: aws-backend
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      prev: ${{ steps.prev.outputs.json }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ vars.BACKEND_DEPLOY_ROLE_ARN }}
+          aws-region: ap-northeast-2
+      - id: prev
+        run: |
+          json=$(aws ssm get-parameters --names /autobridge/backend/image-tag \
+            --query 'Parameters[].{n: Name, v: Value}' --output json | jq -c .)
+          echo "json=$json" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: 이미지 빌드 · 푸시 (태그 = 커밋 SHA)
+    needs: [prepare]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
+    runs-on: ubuntu-latest
+    environment: aws-backend
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ vars.BACKEND_DEPLOY_ROLE_ARN }}
+          aws-region: ap-northeast-2
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
+      - id: exists
+        name: 이미 있는 태그면 다시 만들지 않음 (태그 변경 불가 · 수동 롤백 · 재실행)
+        run: |
+          if aws ecr describe-images --repository-name autobridge-backend --image-ids imageTag="$REF" >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: steps.exists.outputs.skip != 'true'
+        with:
+          ref: ${{ env.REF }}
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        if: steps.exists.outputs.skip != 'true'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        if: steps.exists.outputs.skip != 'true'
+      - name: jar 빌드 → 이미지 빌드 · 푸시
+        if: steps.exists.outputs.skip != 'true'
+        working-directory: backend
+        env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/autobridge-backend:${{ env.REF }}
+        run: |
+          ./gradlew bootJar
+          docker build --platform linux/amd64 -t "$IMAGE" .
+          docker push "$IMAGE"
+
+  deploy:
+    name: SSM 태그 → cdk deploy
+    needs: [prepare, publish]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    environment: aws-backend
+    concurrency:
+      group: deploy-backend
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      deployed: ${{ steps.cdk.outputs.deployed }}
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ vars.BACKEND_DEPLOY_ROLE_ARN }}
+          aws-region: ap-northeast-2
+      - name: CDK 코드 받기 (같은 레포 infra/ — 이 실행의 커밋)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: infra/.nvmrc
+          cache: npm
+          cache-dependency-path: infra/package-lock.json
+      - run: npm ci
+      - name: 이미지 태그 기록
+        run: aws ssm put-parameter --name /autobridge/backend/image-tag --value "$REF" --type String --overwrite >/dev/null
+      - id: cdk
+        name: 자기 스택만 배포 (ECS 회로 차단기 · CloudFormation 롤백 포함)
+        run: |
+          if ! aws cloudformation describe-stacks --stack-name AutoBridge-Backend >/dev/null 2>&1; then
+            echo "::notice::인프라 첫 배포 전 — 이미지 · 태그만 올리고 cdk deploy는 건너뜀"
+            echo "deployed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          TAGS_RAW=$(bash scripts/image-tags.sh)  # 실패하면 여기서 멈춤 (< <(...)는 실패를 넘기지 않음)
+          mapfile -t TAGS <<< "$TAGS_RAW"
+          npx cdk deploy AutoBridge-Backend --exclusively --require-approval never "${TAGS[@]}"
+          echo "deployed=true" >> "$GITHUB_OUTPUT"
+
+  smoke:
+    needs: [deploy]
+    if: ${{ !cancelled() && needs.deploy.result == 'success' && needs.deploy.outputs.deployed == 'true' }}
+    uses: ./.github/workflows/smoke.yml
+    with:
+      environment: aws-backend
+      level: 1
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+
+  rollback:
+    needs: [prepare, deploy, smoke]
+    if: always() && needs.prepare.result == 'success' && (needs.deploy.result == 'failure' || needs.smoke.result == 'failure' || needs.smoke.outputs.result == 'fail')
+    runs-on: ubuntu-latest
+    environment: aws-backend
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ vars.BACKEND_DEPLOY_ROLE_ARN }}
+          aws-region: ap-northeast-2
+      - name: CDK 코드 받기 (같은 레포 infra/)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: infra/.nvmrc
+          cache: npm
+          cache-dependency-path: infra/package-lock.json
+      - run: npm ci
+      - name: 이전 태그로 되돌리고 다시 배포
+        env:
+          PREV: ${{ needs.prepare.outputs.prev }}
+        run: |
+          printf '%s' "$PREV" | jq -c '.[]' | while read -r p; do
+            aws ssm put-parameter --name "$(jq -r .n <<<"$p")" --value "$(jq -r .v <<<"$p")" --type String --overwrite >/dev/null
+          done
+          TAGS_RAW=$(bash scripts/image-tags.sh)  # 실패하면 여기서 멈춤 (< <(...)는 실패를 넘기지 않음)
+          mapfile -t TAGS <<< "$TAGS_RAW"
+          npx cdk deploy AutoBridge-Backend --exclusively --require-approval never "${TAGS[@]}"
+      - name: 버그 이슈 자동 생성
+        if: always()
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create -R "$GITHUB_REPOSITORY" --label type:bug --label prio:S --label area:backend \
+            --title "fix(backend): 배포 실패로 자동 롤백 (${REF:0:7})" \
+            --body "실행 기록: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

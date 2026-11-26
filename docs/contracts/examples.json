@@ -1,0 +1,1366 @@
+{
+  "problem": {
+    "type": "https://autobridge.dev/problems/not-approved",
+    "title": "승인되지 않은 제어 요청입니다.",
+    "status": 403,
+    "detail": "cr_01JD3V0A2B3C4D5E6F7G8H9J0K 는 pending 상태입니다.",
+    "instance": "/api/v1/control-requests/cr_01JD3V0A2B3C4D5E6F7G8H9J0K/decision",
+    "code": "NOT_APPROVED",
+    "requestId": "4f6c2a1e-6c0b-4d55-9a8f-0f0d2b1f9e11"
+  },
+  "public": {
+    "A1": {
+      "request": {
+        "fileName": "[GIMAC1000] Modbus Map_KO_V4.4.pdf",
+        "contentType": "application/pdf",
+        "size": 1843200
+      },
+      "response": {
+        "docKey": "doc_01JD3Q8Z5K6V2M4N7P9R1T3W5X",
+        "uploadUrl": "https://autobridge-dev.s3.ap-northeast-2.amazonaws.com/uploads/doc_01JD3Q8Z5K6V2M4N7P9R1T3W5X/source.pdf?X-Amz-...",
+        "method": "PUT",
+        "headers": {
+          "Content-Type": "application/pdf"
+        },
+        "expiresAt": "2026-11-21T05:10:00Z"
+      }
+    },
+    "A2": {
+      "request": {
+        "docKey": "doc_01JD3Q8Z5K6V2M4N7P9R1T3W5X",
+        "request": "3층 분전반 전력미터의 전압, 전류, 순시 전력, 누적 전력량을 BMS에 연결해 줘."
+      },
+      "response": {
+        "docType": "text_pdf",
+        "pages": 21,
+        "tableRows": 332,
+        "wanted": [
+          {
+            "pointId": "volt_avg",
+            "labelKo": "평균 전압",
+            "unit": "V"
+          },
+          {
+            "pointId": "curr_avg",
+            "labelKo": "평균 전류",
+            "unit": "A"
+          },
+          {
+            "pointId": "power_active_total",
+            "labelKo": "순시 유효전력",
+            "unit": "kW"
+          },
+          {
+            "pointId": "energy_active_import",
+            "labelKo": "누적 전력량",
+            "unit": "kWh"
+          }
+        ],
+        "recommended": [
+          {
+            "pointId": "pf_total",
+            "labelKo": "역률",
+            "unit": null
+          },
+          {
+            "pointId": "freq",
+            "labelKo": "주파수",
+            "unit": "Hz"
+          }
+        ],
+        "question": {
+          "questionId": "q_volt_kind",
+          "text": "\"전압\"은 평균 상전압(30001)인가요, 선간전압(30017~)인가요?",
+          "options": [
+            {
+              "value": "volt_avg",
+              "label": "평균 상전압"
+            },
+            {
+              "value": "volt_ll",
+              "label": "선간전압 3개"
+            }
+          ]
+        },
+        "defaults": {
+          "baud": 38400,
+          "parity": "none",
+          "slaveId": 1,
+          "evidence": {
+            "page": 1,
+            "row": null,
+            "text": "통신 기본값"
+          }
+        },
+        "targetBmsHint": null,
+        "questions": [
+          {
+            "questionId": "q_volt_kind",
+            "text": "\"전압\"은 평균 상전압(30001)인가요, 선간전압(30017~)인가요?",
+            "options": [
+              {
+                "value": "volt_avg",
+                "label": "평균 상전압"
+              },
+              {
+                "value": "volt_ll",
+                "label": "선간전압 3개"
+              }
+            ]
+          },
+          {
+            "questionId": "q_target_bms",
+            "text": "어느 BMS에 연결하나요?",
+            "options": [
+              {
+                "value": "bacnet_ip",
+                "label": "BACnet/IP"
+              },
+              {
+                "value": "modbus_tcp",
+                "label": "Modbus TCP"
+              },
+              {
+                "value": "rest",
+                "label": "REST"
+              }
+            ]
+          }
+        ],
+        "candidatePoints": [
+          {
+            "pointId": "volt_avg",
+            "labelKo": "평균 전압",
+            "unit": "V",
+            "recommended": true
+          },
+          {
+            "pointId": "curr_avg",
+            "labelKo": "평균 전류",
+            "unit": "A",
+            "recommended": true
+          },
+          {
+            "pointId": "power_active_total",
+            "labelKo": "순시 유효전력",
+            "unit": "kW",
+            "recommended": true
+          },
+          {
+            "pointId": "energy_active_import",
+            "labelKo": "누적 전력량",
+            "unit": "kWh",
+            "recommended": true
+          },
+          {
+            "pointId": "pf_total",
+            "labelKo": "역률",
+            "unit": null,
+            "recommended": true
+          },
+          {
+            "pointId": "freq",
+            "labelKo": "주파수",
+            "unit": "Hz",
+            "recommended": true
+          },
+          {
+            "pointId": "volt_ab",
+            "labelKo": "AB상 선간전압",
+            "unit": "V",
+            "recommended": false
+          }
+        ]
+      }
+    },
+    "A3": {
+      "request": {
+        "audioKey": "doc_01JD3Q9A1B2C3D4E5F6G7H8J9K"
+      },
+      "response": {
+        "text": "3층 분전반 미터 전압이랑 전류 연결해 줘"
+      }
+    },
+    "A4": {
+      "request": {
+        "docKey": "doc_01JD3Q8Z5K6V2M4N7P9R1T3W5X",
+        "request": "전압, 전류, 순시 전력, 누적 전력량 연결해 줘",
+        "wanted": [
+          "volt_avg",
+          "curr_avg",
+          "power_active_total",
+          "energy_active_import"
+        ],
+        "targetBms": "c",
+        "device": {
+          "name": "PM-01",
+          "site": "main",
+          "floor": "3F",
+          "deviceId": null
+        },
+        "connection": {
+          "transport": "modbus_tcp",
+          "host": "10.0.3.21",
+          "port": 5020,
+          "slaveId": 1,
+          "baud": null,
+          "parity": null,
+          "deviceInstance": null,
+          "pollMs": 1000
+        },
+        "answers": [
+          {
+            "questionId": "q_volt_kind",
+            "value": "volt_avg"
+          }
+        ],
+        "mode": "fresh",
+        "source": "web"
+      },
+      "response": {
+        "jobId": "job_01JD3R0A2B3C4D5E6F7G8H9J0K",
+        "status": "queued"
+      }
+    },
+    "A5": {
+      "response": {
+        "jobId": "job_01JD3R0A2B3C4D5E6F7G8H9J0K",
+        "type": "integration",
+        "status": "repairing",
+        "step": "repair",
+        "progress": {
+          "done": 6,
+          "total": 6
+        },
+        "device": {
+          "name": "PM-01",
+          "site": "main",
+          "floor": "3F",
+          "deviceId": null
+        },
+        "doc": {
+          "docKey": "doc_01JD3Q8Z5K6V2M4N7P9R1T3W5X",
+          "fileName": "[GIMAC1000] Modbus Map_KO_V4.4.pdf",
+          "docType": "text_pdf"
+        },
+        "mode": "fresh",
+        "fromCache": false,
+        "source": "web",
+        "createdAt": "2026-11-21T05:00:00Z",
+        "updatedAt": "2026-11-21T05:01:14Z",
+        "elapsedS": 74.2,
+        "tokens": {
+          "input": 41200,
+          "output": 18000
+        },
+        "costUsd": 0.2104,
+        "repair": {
+          "attempt": 1,
+          "max": 3,
+          "state": "repairing"
+        },
+        "reviewLeft": 3,
+        "conflicts": [
+          {
+            "text": "통신 속도 19600 vs 19200",
+            "pages": [
+              7,
+              12
+            ]
+          }
+        ],
+        "logs": [
+          {
+            "ts": "2026-11-21T05:01:14Z",
+            "step": "twin_test",
+            "level": "warn",
+            "message": "가상 시험 실패 — 범위 검사 4건"
+          }
+        ],
+        "points": [
+          {
+            "pointId": "energy_active_import",
+            "labelKo": "누적 전력량",
+            "kind": "requested",
+            "unit": "kWh",
+            "source": {
+              "fc": 4,
+              "register": 30033,
+              "address": 32,
+              "count": 2,
+              "type": "float32",
+              "wordOrder": "ABCD"
+            },
+            "transform": {
+              "expr": "(raw + giga * 1e9) * 0.001",
+              "inputs": {
+                "giga": {
+                  "fc": 4,
+                  "address": 530,
+                  "type": "uint16"
+                }
+              }
+            },
+            "bacnet": {
+              "objectType": "analog-input",
+              "instance": 4,
+              "units": "kilowatt-hours"
+            },
+            "confidence": "review",
+            "reviewStatus": "pending",
+            "evidence": {
+              "page": 1,
+              "row": 36,
+              "text": "30033 32 4 순방향유효전력량 … Wh F004 R O 전력량 Read 시 Giga 카운터 값(30531)을 합산 필요"
+            }
+          }
+        ],
+        "result": null,
+        "error": null,
+        "executionId": "job_01JD3R0A2B3C4D5E6F7G8H9J0K",
+        "siteChecks": null
+      }
+    },
+    "A6": {
+      "response": {
+        "jobId": "job_01JD3R0A2B3C4D5E6F7G8H9J0K",
+        "attempts": [
+          {
+            "attempt": 1,
+            "failure": "범위 검사 실패 4건: 모든 float32 값이 허용 범위 밖",
+            "spans": [
+              {
+                "seq": 1,
+                "tool": "run_twin_test",
+                "kind": "test",
+                "startMs": 0,
+                "durMs": 3100,
+                "tokens": 0,
+                "summary": "24항목 중 4 실패",
+                "result": "fail"
+              },
+              {
+                "seq": 2,
+                "tool": "read_manual_page",
+                "kind": "ai",
+                "startMs": 7300,
+                "durMs": 2600,
+                "tokens": 5200,
+                "summary": "6~7쪽 SWAP 설정",
+                "result": null
+              },
+              {
+                "seq": 3,
+                "tool": "patch_profile",
+                "kind": "tool",
+                "startMs": 9900,
+                "durMs": 400,
+                "tokens": 0,
+                "summary": "word_order 변경",
+                "result": null
+              },
+              {
+                "seq": 4,
+                "tool": "run_twin_test",
+                "kind": "test",
+                "startMs": 10800,
+                "durMs": 3000,
+                "tokens": 0,
+                "summary": "24항목 통과",
+                "result": "pass"
+              }
+            ],
+            "evidence": {
+              "page": 7,
+              "row": null,
+              "text": "41022 Ethernet SWAP 설정 (기본 On)"
+            },
+            "patch": {
+              "path": "points[*].source.word_order",
+              "before": "ABCD",
+              "after": "CDAB"
+            },
+            "retest": {
+              "passed": 24,
+              "total": 24
+            }
+          }
+        ],
+        "traceUrl": null
+      }
+    },
+    "A7": {
+      "response": {
+        "items": [
+          {
+            "jobId": "job_01JD3R0A2B3C4D5E6F7G8H9J0K",
+            "type": "integration",
+            "status": "review",
+            "deviceName": "PM-01",
+            "progress": {
+              "done": 6,
+              "total": 6
+            },
+            "source": "web",
+            "updatedAt": "2026-11-21T05:01:30Z",
+            "createdAt": "2026-11-21T05:00:00Z",
+            "stage": "finish",
+            "tokens": {
+              "input": 41200,
+              "output": 18000
+            },
+            "costUsd": 0.2104
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "B1": {
+      "response": {
+        "pointId": "energy_active_import",
+        "page": 1,
+        "row": 36,
+        "text": "30033 32 4 순방향유효전력량 … Wh F004 R O 전력량 Read 시 Giga 카운터 값(30531)을 합산 필요",
+        "pageImageUrl": "https://autobridge-dev.s3.ap-northeast-2.amazonaws.com/pages/doc_01JD3Q8Z5K6V2M4N7P9R1T3W5X/p1.png?X-Amz-...",
+        "aiRead": "30033 + 30531 (Giga)",
+        "codeRead": "30033 · 비고 열",
+        "textractRead": null
+      }
+    },
+    "B2": {
+      "request": {
+        "pointId": "energy_active_import",
+        "decision": "ok",
+        "changes": null,
+        "note": "Giga 곱셈값은 현장 확인"
+      },
+      "response": {
+        "reviewLeft": 2
+      }
+    },
+    "B3": {
+      "request": {
+        "siteChecks": [
+          {
+            "id": "swap",
+            "label": "두 칸 순서(SWAP) 실제 설정",
+            "checked": true
+          },
+          {
+            "id": "giga",
+            "label": "Giga 카운터 곱셈값",
+            "checked": true
+          },
+          {
+            "id": "ct_pt",
+            "label": "CT·PT 비율 반영 여부",
+            "checked": false
+          }
+        ]
+      },
+      "response": {
+        "deviceId": "dev_01JD3S1A2B3C4D5E6F7G8H9J0K",
+        "profileId": "prof_lselectric_gimac1000",
+        "profileVersion": 1
+      }
+    },
+    "B4": {
+      "response": {
+        "items": [
+          {
+            "kind": "profile_json",
+            "fileName": "profile.json",
+            "url": "https://…/profile.json?X-Amz-…"
+          },
+          {
+            "kind": "points_csv",
+            "fileName": "points.csv",
+            "url": "https://…/points.csv?X-Amz-…"
+          },
+          {
+            "kind": "bacnet_csv",
+            "fileName": "bacnet_objects.csv",
+            "url": "https://…/bacnet_objects.csv?X-Amz-…"
+          },
+          {
+            "kind": "integration_spec_pdf",
+            "fileName": "연동설정서_PM-01.pdf",
+            "url": "https://…/integration_spec.pdf?X-Amz-…"
+          }
+        ]
+      }
+    },
+    "C1": {
+      "response": {
+        "items": [
+          {
+            "deviceId": "dev_01JD3S1A2B3C4D5E6F7G8H9J0K",
+            "name": "PM-01",
+            "site": "main",
+            "floor": "3F",
+            "vendor": "LS ELECTRIC",
+            "model": "GIMAC1000",
+            "transport": "modbus_tcp",
+            "profileId": "prof_lselectric_gimac1000",
+            "profileVersion": 1,
+            "status": "online",
+            "lastSeen": "2026-11-21T05:03:01Z",
+            "latest": {
+              "volt": 220.9,
+              "ts": "2026-11-21T05:03:01Z"
+            },
+            "fromCache": false,
+            "location": {
+              "floor": "3F",
+              "x": 0.42,
+              "y": 0.61
+            },
+            "alarmAck": {
+              "by": "usr_01JD3P0A2B3C4D5E6F7G8H9J0K",
+              "at": "2026-11-21T05:25:00Z",
+              "note": "현장 확인 중"
+            }
+          }
+        ]
+      }
+    },
+    "C2": {
+      "response": {
+        "deviceId": "dev_01JD3S1A2B3C4D5E6F7G8H9J0K",
+        "ts": "2026-11-21T05:03:01Z",
+        "volt": 220.9,
+        "curr": 12.9,
+        "powerKw": 2.71,
+        "energyKwh": 1285.0,
+        "pf": 0.95,
+        "freqHz": 60.0,
+        "alarms": {
+          "pf": false,
+          "freq": false,
+          "thd": false
+        },
+        "status": "ok"
+      }
+    },
+    "C3": {
+      "response": {
+        "deviceId": "dev_01JD3S1A2B3C4D5E6F7G8H9J0K",
+        "point": "volt",
+        "unit": "V",
+        "range": "30s",
+        "series": [
+          [
+            1763701371000,
+            220.8
+          ],
+          [
+            1763701372000,
+            220.9
+          ],
+          [
+            1763701373000,
+            221.0
+          ]
+        ]
+      }
+    },
+    "C4": {
+      "request": {
+        "volt": 230.0,
+        "alarmBits": 8,
+        "rampMs": 5000
+      },
+      "response": {
+        "desired": {
+          "volt": 230.0,
+          "alarms": {
+            "pf": true,
+            "freq": false,
+            "thd": false
+          },
+          "alarmBits": 8,
+          "rampMs": 5000
+        },
+        "reported": {
+          "volt": 224.6,
+          "alarms": {
+            "pf": true,
+            "freq": false,
+            "thd": false
+          },
+          "alarmBits": 8,
+          "baseVolt": 220.9,
+          "appliedAt": "2026-11-21T05:10:03Z"
+        }
+      }
+    },
+    "C5": {
+      "request": {
+        "type": "word_swap"
+      },
+      "response": {
+        "jobId": "job_01JD3T0A2B3C4D5E6F7G8H9J0K",
+        "status": "queued"
+      }
+    },
+    "D1": {
+      "response": {
+        "scope": "all",
+        "measured": false,
+        "accuracy": {
+          "value": null,
+          "rows": 60,
+          "cells": 420
+        },
+        "confidentErrors": null,
+        "detection": {
+          "caught": 0,
+          "total": 5,
+          "matrix": []
+        },
+        "tests": {
+          "passed": 0,
+          "total": 24
+        },
+        "onoff": [],
+        "scenarios": [],
+        "models": [],
+        "heatmap": {
+          "rows": [],
+          "cols": [
+            "번호",
+            "명령",
+            "칸",
+            "형식",
+            "배율",
+            "단위",
+            "이름"
+          ],
+          "wrong": []
+        },
+        "series": null,
+        "reports": [
+          {
+            "jobId": "job_01JD3R0A2B3C4D5E6F7G8H9J0K",
+            "deviceName": "PM-01",
+            "result": "pass",
+            "checkedAt": "2026-11-21T05:01:30Z",
+            "evidenceUrl": null
+          }
+        ]
+      }
+    },
+    "D2": {
+      "response": {
+        "runs": [
+          {
+            "ts": "2026-11-21T06:00:00Z",
+            "passRate": 1.0,
+            "failed": []
+          }
+        ],
+        "evalScores": [
+          {
+            "ts": "2026-11-21T06:00:00Z",
+            "score": 0.9
+          }
+        ]
+      }
+    },
+    "E1": {
+      "request": {
+        "prompt": "B상 전류는 왜 빠졌어?",
+        "jobId": "job_01JD3R0A2B3C4D5E6F7G8H9J0K",
+        "deviceId": null,
+        "screen": "review"
+      },
+      "response": {
+        "jobId": "job_01JD3U0A2B3C4D5E6F7G8H9J0K",
+        "status": "queued"
+      }
+    },
+    "E2": {
+      "response": {
+        "deviceId": "dev_01JD3S1A2B3C4D5E6F7G8H9J0K",
+        "createdAt": "2026-11-21T05:20:00Z",
+        "alarms": {
+          "pf": true,
+          "freq": false,
+          "thd": false
+        },
+        "finding": "역률이 30분 동안 0.96에서 0.82로 떨어졌고 장비가 역률 경보(30527번 3번 비트)를 켰습니다.",
+        "chartUrl": null,
+        "evidence": [
+          {
+            "page": 13,
+            "row": null,
+            "text": "Status Flag bit3 역률"
+          }
+        ],
+        "suggestedRequestId": null,
+        "causes": [
+          "유도성 부하(전동기 · 조명 안정기)가 늘어 무효전력이 커짐",
+          "역률 보상 콘덴서가 꺼졌거나 고장"
+        ],
+        "recommendations": [
+          {
+            "action": "역률 보상 콘덴서 뱅크 동작 확인",
+            "reason": "역률 경보(30527번 3번 비트)가 켜짐",
+            "controlRequestId": null
+          },
+          {
+            "action": "월 점검 뒤 최대 수요전력 기록 초기화",
+            "reason": "기록 초기화는 누적 전력량에 영향 없음",
+            "controlRequestId": "cr_01JD3V0A2B3C4D5E6F7G8H9J0K"
+          }
+        ]
+      }
+    },
+    "E3": {
+      "response": {
+        "items": [
+          {
+            "requestId": "cr_01JD3V0A2B3C4D5E6F7G8H9J0K",
+            "deviceId": "dev_01JD3S1A2B3C4D5E6F7G8H9J0K",
+            "command": {
+              "name": "MAX DEMAND W RESET",
+              "register": 1101,
+              "address": 1100,
+              "fc": 5,
+              "value": 65280
+            },
+            "reason": "엔지니어 요청: 월 점검 후 최대 수요전력 초기화",
+            "evidence": {
+              "page": 1,
+              "row": 16,
+              "text": "1101 1100 2 MAX DEMAND W RESET - - F001 W -"
+            },
+            "impact": "최대 수요전력 기록만 0. 누적 전력량은 그대로",
+            "risk": "low",
+            "status": "pending",
+            "proposedBy": "ops-agent",
+            "decidedBy": null,
+            "readback": null,
+            "createdAt": "2026-11-21T05:30:00Z",
+            "updatedAt": "2026-11-21T05:30:00Z",
+            "audit": [
+              {
+                "ts": "2026-11-21T05:30:00Z",
+                "actor": "ops-agent",
+                "action": "proposed",
+                "detail": null
+              }
+            ],
+            "expiresAt": "2026-11-21T06:00:00Z",
+            "deviceName": "PM-01",
+            "floor": "3F",
+            "version": 1
+          }
+        ],
+        "blocked": [
+          {
+            "command": "Wh RESET",
+            "reason": "누적 전력량을 지우는 위험 명령",
+            "requestedAt": "2026-11-21T05:29:50Z"
+          }
+        ]
+      }
+    },
+    "E4": {
+      "request": {
+        "decision": "approve",
+        "note": "월 점검 일정과 맞춤"
+      },
+      "response": {
+        "accepted": true,
+        "status": "executing"
+      }
+    },
+    "E5": {
+      "response": {
+        "items": [
+          {
+            "notificationId": "ntf_01JD3W0A2B3C4D5E6F7G8H9J0K",
+            "ts": "2026-11-21T05:20:00Z",
+            "type": "alarm",
+            "deviceId": "dev_01JD3S1A2B3C4D5E6F7G8H9J0K",
+            "jobId": null,
+            "title": "BMS / 3F / PM-01 · 역률 경보",
+            "body": "역률 0.89 (기준 0.90)",
+            "linkScreen": "control"
+          }
+        ]
+      }
+    },
+    "F1": {
+      "response": {
+        "items": [
+          {
+            "profileId": "prof_lselectric_gimac1000",
+            "vendor": "LS ELECTRIC",
+            "model": "GIMAC1000",
+            "docVersion": "V4.4",
+            "latestVersion": 1,
+            "devicesCount": 1,
+            "lastRegression": {
+              "ts": "2026-11-21T06:00:00Z",
+              "passRate": 1.0
+            }
+          }
+        ]
+      }
+    },
+    "F2": {
+      "response": {
+        "profileId": "prof_lselectric_gimac1000",
+        "vendor": "LS ELECTRIC",
+        "model": "GIMAC1000",
+        "docVersion": "V4.4",
+        "versions": [
+          {
+            "version": 1,
+            "createdAt": "2026-11-21T05:02:00Z",
+            "createdBy": "engineer-01",
+            "reason": "approved",
+            "pointsCount": 41
+          }
+        ],
+        "memory": [
+          {
+            "key": "poll_ms",
+            "value": "1000"
+          }
+        ],
+        "selectedVersion": null,
+        "points": null
+      }
+    },
+    "F3": {
+      "request": {
+        "connection": {
+          "transport": "modbus_tcp",
+          "host": "10.0.3.21",
+          "port": 5020,
+          "slaveId": 1,
+          "baud": null,
+          "parity": null,
+          "deviceInstance": null,
+          "pollMs": 1000
+        }
+      },
+      "response": {
+        "vendor": "LS ELECTRIC",
+        "model": "GIMAC1000",
+        "version": "virtual-1.0",
+        "method": "modbus_43",
+        "candidates": [
+          {
+            "profileId": "prof_lselectric_gimac1000",
+            "version": 1,
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    "F4": {
+      "request": {
+        "profileId": "prof_lselectric_gimac1000",
+        "version": 1,
+        "name": "PM-02",
+        "site": "main",
+        "floor": "2F",
+        "connection": {
+          "transport": "modbus_tcp",
+          "host": "10.0.2.21",
+          "port": 5020,
+          "slaveId": 1,
+          "baud": null,
+          "parity": null,
+          "deviceInstance": null,
+          "pollMs": 1000
+        }
+      },
+      "response": {
+        "deviceId": "dev_01JD3X0A2B3C4D5E6F7G8H9J0K",
+        "quickTest": {
+          "passed": 24,
+          "total": 24
+        }
+      }
+    },
+    "G1": {
+      "response": {
+        "userId": "usr_01JD3Z0A2B3C4D5E6F7G8H9J0K",
+        "email": "engineer@example.com",
+        "name": "김엔지",
+        "pictureUrl": null,
+        "role": "admin",
+        "createdAt": "2026-11-21T01:00:00Z"
+      }
+    },
+    "G2": {},
+    "C6": {
+      "request": {
+        "floor": "3F",
+        "x": 0.42,
+        "y": 0.61
+      },
+      "response": {
+        "deviceId": "dev_01JD3S1A2B3C4D5E6F7G8H9J0K",
+        "location": {
+          "floor": "3F",
+          "x": 0.42,
+          "y": 0.61
+        }
+      }
+    },
+    "C7": {
+      "response": {
+        "desired": {
+          "volt": 230.0,
+          "alarms": {
+            "pf": true,
+            "freq": false,
+            "thd": false
+          },
+          "alarmBits": 8,
+          "rampMs": 5000
+        },
+        "reported": {
+          "volt": 224.6,
+          "alarms": {
+            "pf": true,
+            "freq": false,
+            "thd": false
+          },
+          "alarmBits": 8,
+          "baseVolt": 220.9,
+          "appliedAt": "2026-11-21T05:10:03Z"
+        }
+      }
+    },
+    "E6": {
+      "request": {
+        "prompt": "역률이 떨어진 원인을 봐 줘"
+      },
+      "response": {
+        "jobId": "job_01JD3W0A2B3C4D5E6F7G8H9J0K",
+        "status": "queued"
+      }
+    },
+    "E7": {
+      "request": {
+        "note": "현장 확인 중"
+      },
+      "response": {
+        "deviceId": "dev_01JD3S1A2B3C4D5E6F7G8H9J0K",
+        "alarmAck": {
+          "by": "usr_01JD3P0A2B3C4D5E6F7G8H9J0K",
+          "at": "2026-11-21T05:25:00Z",
+          "note": "현장 확인 중"
+        }
+      }
+    }
+  },
+  "internal": {
+    "I1": {
+      "request": {
+        "docKey": "doc_01JD3Q8Z5K6V2M4N7P9R1T3W5X",
+        "request": "3층 분전반 전력미터의 전압, 전류, 순시 전력, 누적 전력량을 BMS에 연결해 줘."
+      },
+      "response": {
+        "docType": "text_pdf",
+        "pages": 21,
+        "tableRows": 332,
+        "wanted": [
+          {
+            "pointId": "volt_avg",
+            "labelKo": "평균 전압",
+            "unit": "V"
+          },
+          {
+            "pointId": "curr_avg",
+            "labelKo": "평균 전류",
+            "unit": "A"
+          },
+          {
+            "pointId": "power_active_total",
+            "labelKo": "순시 유효전력",
+            "unit": "kW"
+          },
+          {
+            "pointId": "energy_active_import",
+            "labelKo": "누적 전력량",
+            "unit": "kWh"
+          }
+        ],
+        "recommended": [
+          {
+            "pointId": "pf_total",
+            "labelKo": "역률",
+            "unit": null
+          },
+          {
+            "pointId": "freq",
+            "labelKo": "주파수",
+            "unit": "Hz"
+          }
+        ],
+        "question": {
+          "questionId": "q_volt_kind",
+          "text": "\"전압\"은 평균 상전압(30001)인가요, 선간전압(30017~)인가요?",
+          "options": [
+            {
+              "value": "volt_avg",
+              "label": "평균 상전압"
+            },
+            {
+              "value": "volt_ll",
+              "label": "선간전압 3개"
+            }
+          ]
+        },
+        "defaults": {
+          "baud": 38400,
+          "parity": "none",
+          "slaveId": 1,
+          "evidence": {
+            "page": 1,
+            "row": null,
+            "text": "통신 기본값"
+          }
+        },
+        "targetBmsHint": null,
+        "questions": [
+          {
+            "questionId": "q_volt_kind",
+            "text": "\"전압\"은 평균 상전압(30001)인가요, 선간전압(30017~)인가요?",
+            "options": [
+              {
+                "value": "volt_avg",
+                "label": "평균 상전압"
+              },
+              {
+                "value": "volt_ll",
+                "label": "선간전압 3개"
+              }
+            ]
+          },
+          {
+            "questionId": "q_target_bms",
+            "text": "어느 BMS에 연결하나요?",
+            "options": [
+              {
+                "value": "bacnet_ip",
+                "label": "BACnet/IP"
+              },
+              {
+                "value": "modbus_tcp",
+                "label": "Modbus TCP"
+              },
+              {
+                "value": "rest",
+                "label": "REST"
+              }
+            ]
+          }
+        ],
+        "candidatePoints": [
+          {
+            "pointId": "volt_avg",
+            "labelKo": "평균 전압",
+            "unit": "V",
+            "recommended": true
+          },
+          {
+            "pointId": "curr_avg",
+            "labelKo": "평균 전류",
+            "unit": "A",
+            "recommended": true
+          },
+          {
+            "pointId": "power_active_total",
+            "labelKo": "순시 유효전력",
+            "unit": "kW",
+            "recommended": true
+          },
+          {
+            "pointId": "energy_active_import",
+            "labelKo": "누적 전력량",
+            "unit": "kWh",
+            "recommended": true
+          },
+          {
+            "pointId": "pf_total",
+            "labelKo": "역률",
+            "unit": null,
+            "recommended": true
+          },
+          {
+            "pointId": "freq",
+            "labelKo": "주파수",
+            "unit": "Hz",
+            "recommended": true
+          },
+          {
+            "pointId": "volt_ab",
+            "labelKo": "AB상 선간전압",
+            "unit": "V",
+            "recommended": false
+          }
+        ]
+      }
+    },
+    "I2": {
+      "request": {
+        "audioKey": "doc_01JD3Q9A1B2C3D4E5F6G7H8J9K"
+      },
+      "response": {
+        "text": "3층 분전반 미터 전압이랑 전류 연결해 줘"
+      }
+    },
+    "I3": {
+      "request": {
+        "jobId": "job_01JD3U0A2B3C4D5E6F7G8H9J0K",
+        "prompt": "B상 전류는 왜 빠졌어?",
+        "contextJobId": "job_01JD3R0A2B3C4D5E6F7G8H9J0K",
+        "deviceId": null,
+        "screen": "review",
+        "mode": "chat"
+      }
+    },
+    "I4": {
+      "request": {
+        "jobId": "job_01JD3R0A2B3C4D5E6F7G8H9J0K",
+        "approver": "engineer-01"
+      },
+      "response": {
+        "profileId": "prof_lselectric_gimac1000",
+        "profileVersion": 1,
+        "s3Key": "profiles/prof_lselectric_gimac1000/v1/profile.json",
+        "pointsCount": 41,
+        "vendor": "LS ELECTRIC",
+        "model": "GIMAC1000"
+      }
+    },
+    "I5": {
+      "request": {
+        "connection": {
+          "transport": "modbus_tcp",
+          "host": "10.0.3.21",
+          "port": 5020,
+          "slaveId": 1,
+          "baud": null,
+          "parity": null,
+          "deviceInstance": null,
+          "pollMs": 1000
+        }
+      },
+      "response": {
+        "vendor": "LS ELECTRIC",
+        "model": "GIMAC1000",
+        "version": "virtual-1.0",
+        "method": "modbus_43",
+        "candidates": [
+          {
+            "profileId": "prof_lselectric_gimac1000",
+            "version": 1,
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    "I6": {
+      "request": {
+        "profileId": "prof_lselectric_gimac1000",
+        "version": 1,
+        "connection": {
+          "transport": "modbus_tcp",
+          "host": "10.0.3.21",
+          "port": 5020,
+          "slaveId": 1,
+          "baud": null,
+          "parity": null,
+          "deviceInstance": null,
+          "pollMs": 1000
+        }
+      },
+      "response": {
+        "passed": 24,
+        "total": 24,
+        "failed": []
+      }
+    },
+    "I7": {
+      "request": {
+        "jobId": "job_01JD3R0A2B3C4D5E6F7G8H9J0K",
+        "entry": "full",
+        "fault": null
+      }
+    },
+    "I8": {
+      "response": {
+        "status": "ok",
+        "version": "0.1.0",
+        "contract": "1.8.1"
+      }
+    }
+  },
+  "messages": {
+    "Telemetry": {
+      "deviceId": "dev_01JD3S1A2B3C4D5E6F7G8H9J0K",
+      "ts": "2026-11-21T05:03:01Z",
+      "tsMs": 1763701381000,
+      "volt": 220.9,
+      "curr": 12.9,
+      "powerKw": 2.71,
+      "energyKwh": 1285.0,
+      "pf": 0.95,
+      "freqHz": 60.0,
+      "alarms": {
+        "pf": false,
+        "freq": false,
+        "thd": false
+      },
+      "status": "ok",
+      "profileVersion": 1
+    },
+    "ShadowConfigDesired": {
+      "profileId": "prof_lselectric_gimac1000",
+      "profileVersion": 1,
+      "s3Key": "profiles/prof_lselectric_gimac1000/v1/profile.json",
+      "connection": {
+        "transport": "modbus_tcp",
+        "host": "10.0.3.21",
+        "port": 5020,
+        "slaveId": 1,
+        "baud": null,
+        "parity": null,
+        "deviceInstance": null,
+        "pollMs": 1000
+      }
+    },
+    "ShadowTwinDesired": {
+      "volt": 230.0,
+      "alarms": {
+        "pf": true,
+        "freq": false,
+        "thd": false
+      },
+      "alarmBits": 8,
+      "rampMs": 5000
+    },
+    "CommandDesired": {
+      "requestId": "cr_01JD3V0A2B3C4D5E6F7G8H9J0K",
+      "command": {
+        "name": "MAX DEMAND W RESET",
+        "register": 1101,
+        "address": 1100,
+        "fc": 5,
+        "value": 65280
+      }
+    },
+    "CommandReported": {
+      "requestId": "cr_01JD3V0A2B3C4D5E6F7G8H9J0K",
+      "result": "written",
+      "readback": {
+        "maxDemandW": 0
+      },
+      "at": "2026-11-21T05:31:02Z"
+    },
+    "PipelineInput": {
+      "jobId": "job_01JD3R0A2B3C4D5E6F7G8H9J0K",
+      "entry": "full",
+      "fault": null,
+      "deviceId": null
+    },
+    "StepOutput": {
+      "jobId": "job_01JD3R0A2B3C4D5E6F7G8H9J0K",
+      "ok": true,
+      "passed": false,
+      "attempt": 1
+    },
+    "ProfileDoc": {
+      "schemaVersion": "1.0",
+      "profileId": "prof_lselectric_gimac1000",
+      "version": 1,
+      "sourceDocHash": "sha256:9f2c…",
+      "device": {
+        "vendor": "LS ELECTRIC",
+        "model": "GIMAC1000",
+        "kind": "elec_meter",
+        "docVersion": "V4.4"
+      },
+      "connection": {
+        "transport": "modbus_tcp",
+        "host": "10.0.3.21",
+        "port": 502,
+        "slaveId": 1,
+        "baud": null,
+        "parity": null,
+        "deviceInstance": null,
+        "pollMs": 1000
+      },
+      "readBlocks": [
+        [
+          0,
+          44
+        ],
+        [
+          520,
+          16
+        ]
+      ],
+      "points": [
+        {
+          "pointId": "energy_active_import",
+          "labelKo": "누적 전력량",
+          "kind": "requested",
+          "unit": "kWh",
+          "source": {
+            "fc": 4,
+            "register": 30033,
+            "address": 32,
+            "count": 2,
+            "type": "float32",
+            "wordOrder": "ABCD"
+          },
+          "transform": {
+            "expr": "(raw + giga * 1e9) * 0.001",
+            "inputs": {
+              "giga": {
+                "fc": 4,
+                "address": 530,
+                "type": "uint16"
+              }
+            }
+          },
+          "bacnet": {
+            "objectType": "analog-input",
+            "instance": 4,
+            "units": "kilowatt-hours"
+          },
+          "confidence": "review",
+          "evidence": {
+            "page": 1,
+            "row": 36,
+            "text": "30033 32 4 순방향유효전력량 … Wh F004 R O 전력량 Read 시 Giga 카운터 값(30531)을 합산 필요"
+          },
+          "access": "read",
+          "range": [
+            0,
+            999999999.9
+          ],
+          "requires": null
+        }
+      ],
+      "siteChecks": [
+        "두 칸 순서(SWAP) 실제 설정",
+        "Giga 카운터 곱셈값",
+        "CT·PT 비율 반영 여부"
+      ],
+      "createdBy": "engineer-01",
+      "createdAt": "2026-11-21T05:02:00Z"
+    }
+  }
+}

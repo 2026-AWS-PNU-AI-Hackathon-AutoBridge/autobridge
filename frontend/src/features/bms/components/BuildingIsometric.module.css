@@ -1,0 +1,222 @@
+/* 3D 건물 모형. 768px 미만에서는 숨기고 2D 층 목록만 쓴다. */
+
+.wrap {
+  display: none;
+}
+@media (min-width: 768px) {
+  .wrap {
+    display: grid;
+    gap: 8px;
+    padding: 12px 8px 10px;
+    border: 1px solid var(--bms-rule);
+    border-radius: 8px;
+    background:
+      radial-gradient(
+        120% 80% at 30% 100%,
+        color-mix(in srgb, var(--bms-accent) 7%, transparent),
+        transparent 60%
+      ),
+      var(--bms-sunken);
+  }
+}
+
+.stage {
+  position: relative;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ground {
+  fill: var(--iso-ground);
+  stroke: var(--bms-rule);
+  stroke-width: 0.4;
+}
+
+.floor {
+  cursor: pointer;
+  transform: translateX(var(--shift, 0px));
+  transition: transform 160ms ease-out;
+}
+
+.faceTop {
+  fill: var(--iso-top);
+  stroke: var(--iso-stroke);
+  stroke-width: 0.45;
+}
+.faceRight {
+  fill: var(--iso-right);
+  stroke: var(--iso-edge);
+  stroke-width: 0.4;
+}
+.faceFront {
+  fill: var(--iso-front);
+  stroke: var(--iso-edge);
+  stroke-width: 0.4;
+}
+.window {
+  fill: color-mix(in srgb, var(--iso-window) 10%, transparent);
+  stroke: color-mix(in srgb, var(--iso-window) 20%, transparent);
+  stroke-width: 0.3;
+}
+.strip {
+  fill: var(--tone);
+}
+
+.floor:hover .faceTop {
+  fill: var(--iso-top-hover);
+}
+.floor:hover .window {
+  fill: color-mix(in srgb, var(--iso-window) 18%, transparent);
+}
+
+.floor[data-selected='true'] .faceTop {
+  fill: var(--iso-top-selected);
+  stroke: var(--bms-accent);
+  stroke-width: 0.8;
+}
+.floor[data-selected='true'] .faceRight,
+.floor[data-selected='true'] .faceFront {
+  stroke: var(--bms-accent);
+  stroke-width: 0.6;
+}
+.floor[data-selected='true'] .window {
+  fill: color-mix(in srgb, var(--bms-accent) 25%, transparent);
+  stroke: color-mix(in srgb, var(--bms-accent) 60%, transparent);
+}
+
+.floor[data-status='fault'] .window {
+  fill: color-mix(in srgb, var(--bms-fault) 14%, transparent);
+}
+
+.roofUnit polygon {
+  fill: var(--iso-top);
+  stroke: var(--bms-rule-strong);
+  stroke-width: 0.35;
+}
+
+.leader {
+  stroke: var(--bms-rule-strong);
+  stroke-width: 0.5;
+  stroke-dasharray: 1.4 1;
+}
+.leader[data-selected='true'] {
+  stroke: var(--bms-accent);
+  stroke-dasharray: none;
+  stroke-width: 0.7;
+}
+.anchor {
+  fill: var(--bms-rule-strong);
+}
+.anchor[data-selected='true'] {
+  fill: var(--bms-accent);
+}
+
+.labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.label {
+  position: absolute;
+  display: grid;
+  gap: 0;
+  min-width: 92px;
+  padding: 1px 7px 2px;
+  border: 1px solid var(--bms-rule);
+  border-left: 3px solid var(--tone);
+  border-radius: 4px;
+  background: var(--bms-overlay);
+  color: var(--bms-text);
+  font: inherit;
+  text-align: left;
+  line-height: 1.2;
+  transform: translateY(-50%);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.label:hover {
+  border-color: color-mix(in srgb, var(--bms-accent) 60%, transparent);
+  border-left-color: var(--tone);
+}
+.label[aria-pressed='true'] {
+  border-color: var(--bms-accent);
+  border-left-color: var(--tone);
+  background: color-mix(in srgb, var(--bms-accent) 14%, var(--bms-panel));
+}
+.label:focus-visible {
+  outline: 3px solid var(--bms-accent);
+  outline-offset: 2px;
+}
+
+.labelTop {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+.labelFloor {
+  font-family: var(--bms-meter-font);
+  font-size: 13px;
+  font-weight: 700;
+}
+.labelKw {
+  font-family: var(--bms-meter-font);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--bms-muted);
+}
+.label[aria-pressed='true'] .labelKw {
+  color: var(--bms-text);
+}
+.labelStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tone);
+  white-space: nowrap;
+}
+.labelStatus > span {
+  width: 7px;
+  height: 7px;
+}
+
+.caption {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--bms-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floor {
+    transition: none;
+  }
+}
+
+/* 층이 많을 때(지하~옥상): 라벨을 한 줄로 접는다. 상태는 모양 기호 + 화면 낭독기용 글자로 남긴다. */
+.wrap[data-dense='true'] .label {
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 6px;
+  min-width: 0;
+  padding: 0 6px;
+}
+.wrap[data-dense='true'] .labelFloor {
+  font-size: 11px;
+}
+.wrap[data-dense='true'] .labelKw {
+  font-size: 10px;
+}
+.wrap[data-dense='true'] .labelStatus {
+  font-size: 0;
+  gap: 0;
+}

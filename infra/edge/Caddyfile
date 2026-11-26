@@ -1,0 +1,15 @@
+# /etc/caddy/Caddyfile — 입구 EC2 (CDK 사용자 데이터가 만들고, EDGE_SECRET · CF_DOMAIN은 부팅 때 채움)
+# Let's Encrypt HTTP-01 자동 발급 · 갱신, 80 → 443은 Caddy 기본 동작 (docs/infra/resources.md)
+# 사이트 주소는 예시 — 배포할 도메인으로 바꾸고 lib/config/env.ts PUBLIC_URL과 같게 둔다
+autobridge-ai.duckdns.org {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy https://{$CF_DOMAIN} {
+		header_up Host {$CF_DOMAIN}
+		header_up X-Client-IP {remote_host}
+		header_up X-Edge-Secret {$EDGE_SECRET}
+		transport http {
+			tls_server_name {$CF_DOMAIN}
+		}
+	}
+}

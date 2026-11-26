@@ -1,0 +1,141 @@
+# 로컬 통합 — 저장소(DynamoDB Local · S3 호환 SeaweedFS) + 시드, `--profile app`이면 앱 전부(ai-api · Agent Runtime ·
+# 가상 미터 · 게이트웨이 · backend)까지 컨테이너로
+#   scripts/dev.sh                                         # 권장: 저장소만 컨테이너, 앱은 호스트 (README "빠른 시작")
+#   docker compose up -d                                   # 저장소 + 시드만
+#   (cd backend && ./gradlew bootJar) && docker compose --profile app up -d --build   # 모두 컨테이너로
+#   docker compose down -v                                 # 처음부터 다시
+#
+# DynamoDB · S3는 로컬 저장소에 가짜 키로 간다(ai는 로컬 주소가 있으면 저장소 클라이언트에만 가짜 키, backend도 같음).
+# Bedrock · AgentCore는 실제 AWS 자격 증명으로 간다: 호스트 ~/.aws를 읽기 전용으로 마운트하고, 호스트에 AWS_PROFILE ·
+# AWS_ACCESS_KEY_ID · AWS_SECRET_ACCESS_KEY · AWS_SESSION_TOKEN이 있으면 그대로 넘긴다.
+# `aws login` 세션은 컨테이너가 갱신 토큰을 쓸 수 없으므로(읽기 전용) 먼저 호스트에서 임시 키를 꺼내 넘긴다:
+#   eval "$(aws configure export-credentials --format env)" && docker compose --profile app up -d
+name: autobridge
+
+x-local-env: &local-env
+  AUTOBRIDGE_ENV: local
+  AWS_REGION: ap-northeast-2
+  AUTOBRIDGE_BUCKET: autobridge-local
+  AUTOBRIDGE_TABLE_PREFIX: autobridge_
+  AUTOBRIDGE_DYNAMODB_ENDPOINT: http://dynamodb:8000
+  AUTOBRIDGE_S3_ENDPOINT: http://s3:9000
+  AUTOBRIDGE_INTERNAL_TOKEN: local-dev-token
+  AUTOBRIDGE_IOT_MODE: local
+  AUTOBRIDGE_SITE: main
+  AUTOBRIDGE_EDGE_URL: http://edge-gateway:8090
+  AUTOBRIDGE_METER_PORT: "5020"
+  AUTOBRIDGE_REPAIR_RUNTIME_ARN: http://agent-runtime:8080
+  AUTOBRIDGE_OPS_RUNTIME_ARN: http://agent-runtime:8080
+
+x-aws-env: &aws-env   # Bedrock용 실제 자격 증명 (호스트 값이 있을 때만 넘어감)
+  HOME: /home/app
+  AWS_PROFILE:
+  AWS_ACCESS_KEY_ID:
+  AWS_SECRET_ACCESS_KEY:
+  AWS_SESSION_TOKEN:
+
+x-aws-config: &aws-config
+  - ${HOME}/.aws:/home/app/.aws:ro
+
+services:
+  dynamodb:
+    image: amazon/dynamodb-local:3.3.2
+    command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-dbPath", "/home/dynamodblocal/data"]
+    user: root
+    ports: ["8001:8000"]
+    volumes: [dynamodb:/home/dynamodblocal/data]
+
+  s3:   # S3 호환 저장소 (MinIO 공식 이미지는 더 이상 공개 배포되지 않아 SeaweedFS를 씀, 인증 없음)
+    image: chrislusf/seaweedfs:4.54
+    command: ["server", "-dir=/data", "-s3", "-s3.port=9000", "-volume.max=0"]
+    ports: ["9000:9000"]
+    volumes: [s3:/data]
+
+  seed:   # 테이블 16개 · 버킷 · 데모 가상 미터 설비 2대 (scripts/local_seed.py --fixture-demo — 매뉴얼 연결 없음.
+          # 실제 매뉴얼로 연결하려면 앱이 뜬 뒤 호스트에서 (cd ai && uv run python ../scripts/local_demo.py --force))
+    image: python:3.13-slim
+    depends_on: [dynamodb, s3]
+    environment:
+      <<: *local-env
+      CONTRACTS_DIR: /contracts
+      DEMO_PROFILE: /demo-profile.json
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    volumes:
+      - ./docs/contracts:/contracts:ro
+      - ./scripts/local_seed.py:/seed.py:ro
+      - ./ai/tests/fixtures/profile_gimac1000.json:/demo-profile.json:ro
+    command: ["sh", "-c", "pip install -q --root-user-action=ignore boto3 && python /seed.py --fixture-demo"]
+    restart: "no"
+
+  ai-api:
+    profiles: [app]
+    build: { context: ./ai, dockerfile: docker/api/Dockerfile }
+    depends_on:
+      seed: { condition: service_completed_successfully }
+    environment:
+      <<: [*local-env, *aws-env]
+    volumes: *aws-config
+    ports: ["8000:8000"]
+
+  agent-runtime:   # 수리 · 운영 Agent (AgentCore Runtime 대신 같은 이미지의 /invocations)
+    profiles: [app]
+    build: { context: ./ai, dockerfile: docker/runtime/Dockerfile }
+    depends_on:
+      seed: { condition: service_completed_successfully }
+    environment:
+      <<: [*local-env, *aws-env]
+    volumes: *aws-config
+
+  virtual-meter:
+    profiles: [app]
+    build: { context: ./ai, dockerfile: docker/meter/Dockerfile }
+    environment: *local-env
+    ports: ["5020:5020"]
+
+  edge-gateway:   # IoT Core 대신 /local/shadow · telemetry 직접 쓰기 · 경보 처리
+    profiles: [app]
+    build: { context: ./ai, dockerfile: docker/edge/Dockerfile }
+    depends_on:
+      seed: { condition: service_completed_successfully }
+      virtual-meter: { condition: service_started }
+    environment:
+      <<: *local-env
+      AUTOBRIDGE_LOCAL_SHADOW_FILE: /data/shadows.json
+    volumes: [edge:/data]
+    ports: ["8090:8090"]
+
+  seed-shadows:   # 게이트웨이가 뜬 뒤 데모 설비의 config Shadow desired
+    profiles: [app]
+    image: python:3.13-slim
+    depends_on:
+      edge-gateway: { condition: service_started }
+    environment:
+      <<: *local-env
+      DEMO_PROFILE: /demo-profile.json
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    volumes:
+      - ./scripts/local_seed.py:/seed.py:ro
+      - ./ai/tests/fixtures/profile_gimac1000.json:/demo-profile.json:ro
+    command: ["sh", "-c", "pip install -q --root-user-action=ignore boto3 && python /seed.py --fixture-demo --shadows"]
+    restart: "no"
+
+  backend:
+    profiles: [app]
+    build: ./backend   # 먼저 (cd backend && ./gradlew bootJar)
+    depends_on:
+      seed: { condition: service_completed_successfully }
+      ai-api: { condition: service_started }
+      edge-gateway: { condition: service_started }
+    environment:
+      <<: *local-env
+      SPRING_PROFILES_ACTIVE: local
+      AUTOBRIDGE_AI_API_URL: http://ai-api:8000
+      AUTOBRIDGE_S3_PUBLIC_ENDPOINT: http://localhost:9000
+      AUTOBRIDGE_PUBLIC_URL: http://localhost:3000
+      AUTOBRIDGE_METER_DEVICES: "*"
+    ports: ["8080:8080"]
+
+volumes:
+  dynamodb:
+  s3:
+  edge:

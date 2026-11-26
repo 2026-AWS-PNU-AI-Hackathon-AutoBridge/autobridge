@@ -1,0 +1,15 @@
+# 이미지에 넣지 않음 (docs/ai/configuration.md "이미지"): tests/ · data/ · .infra/
+tests/
+data/
+.infra/
+.infra-cdk/
+.venv/
+.git/
+.github/
+**/__pycache__/
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+.coverage
+htmlcov/
+.env

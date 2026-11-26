@@ -1,0 +1,31 @@
+[versions]
+spring-boot = "4.1.2"
+spotless = "8.11.0"
+aws-sdk = "2.41.13"
+openhtmltopdf = "1.1.114"
+json-schema-validator = "1.5.9"
+testcontainers = "2.0.2"
+archunit = "1.4.1"
+
+[libraries]
+spring-boot-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
+spring-boot-validation = { module = "org.springframework.boot:spring-boot-starter-validation" }
+spring-boot-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
+spring-boot-security = { module = "org.springframework.boot:spring-boot-starter-security" }
+spring-boot-oauth2-client = { module = "org.springframework.boot:spring-boot-starter-oauth2-client" }
+spring-boot-test = { module = "org.springframework.boot:spring-boot-starter-test" }
+aws-bom = { module = "software.amazon.awssdk:bom", version.ref = "aws-sdk" }
+aws-dynamodb = { module = "software.amazon.awssdk:dynamodb" }
+aws-s3 = { module = "software.amazon.awssdk:s3" }
+aws-sfn = { module = "software.amazon.awssdk:sfn" }
+aws-iot = { module = "software.amazon.awssdk:iot" }
+aws-iotdataplane = { module = "software.amazon.awssdk:iotdataplane" }
+aws-apache-client = { module = "software.amazon.awssdk:apache-client" }
+openhtmltopdf = { module = "io.github.openhtmltopdf:openhtmltopdf-pdfbox", version.ref = "openhtmltopdf" }
+json-schema-validator = { module = "com.networknt:json-schema-validator", version.ref = "json-schema-validator" }
+testcontainers = { module = "org.testcontainers:testcontainers", version.ref = "testcontainers" }
+archunit = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }

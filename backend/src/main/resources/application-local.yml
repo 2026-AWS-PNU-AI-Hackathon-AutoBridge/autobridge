@@ -1,0 +1,16 @@
+# 로컬(scripts/dev.sh · compose) — 저장소 컨테이너 주소와 개발용 값. 운영에서는 이 프로필을 켜지 않는다
+autobridge:
+  auth-mode: ${AUTOBRIDGE_AUTH_MODE:dev}
+  session-key: ${AUTOBRIDGE_SESSION_KEY:local-dev-session-key-at-least-32-characters}
+  bucket: ${AUTOBRIDGE_BUCKET:autobridge-local}
+  dynamodb-endpoint: ${AUTOBRIDGE_DYNAMODB_ENDPOINT:http://localhost:8001}
+  s3-endpoint: ${AUTOBRIDGE_S3_ENDPOINT:http://localhost:9000}
+  s3-public-endpoint: ${AUTOBRIDGE_S3_PUBLIC_ENDPOINT:http://localhost:9000}
+  ai-api-url: ${AUTOBRIDGE_AI_API_URL:http://localhost:8000}
+  internal-token: ${AUTOBRIDGE_INTERNAL_TOKEN:local-dev-token}
+  public-url: ${AUTOBRIDGE_PUBLIC_URL:http://localhost:3000}
+  # 모든 설비가 가상 미터 하나를 본다 (C4)
+  meter-devices: ${AUTOBRIDGE_METER_DEVICES:*}
+  rate-limit:
+    # 화면 E2E가 짧은 시간에 쓰기를 많이 보낸다
+    enabled: ${AUTOBRIDGE_RATE_LIMIT_ENABLED:false}

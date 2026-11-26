@@ -1,0 +1,136 @@
+.chat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: var(--bms-text);
+  background: var(--bms-panel);
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px;
+  border-bottom: 1px solid var(--bms-rule);
+}
+.header h2 {
+  margin: 5px 0 0;
+  font-size: 19px;
+}
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  color: var(--bms-accent);
+}
+.close {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--bms-rule);
+  border-radius: 8px;
+  background: var(--bms-panel);
+  color: var(--bms-text);
+  font-size: 24px;
+  cursor: pointer;
+}
+.context {
+  margin: 0;
+  padding: 12px 20px;
+  font-size: 12px;
+  color: var(--bms-muted);
+  background: var(--bms-raised);
+}
+.messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+}
+.welcome {
+  padding-top: 32px;
+}
+.welcome h3 {
+  font-size: 20px;
+  margin: 0 0 12px;
+}
+.welcome p {
+  color: var(--bms-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.welcome button {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--bms-rule);
+  border-radius: 10px;
+  background: var(--bms-panel);
+  color: var(--bms-text);
+  text-align: left;
+  cursor: pointer;
+}
+.turn {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 24px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.turn p {
+  white-space: pre-wrap;
+  margin: 8px 0 0;
+  line-height: 1.7;
+}
+.turn strong {
+  font-size: 12px;
+}
+.user {
+  margin-left: 28px;
+  background: var(--bms-accent-soft);
+  border-radius: 14px 14px 3px 14px;
+  padding: 14px;
+}
+.assistant {
+  padding: 4px 0;
+}
+.assistant blockquote {
+  margin: 12px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--bms-accent);
+  color: var(--bms-muted);
+  font-size: 12px;
+}
+.composer {
+  padding: 16px 20px 20px;
+  border-top: 1px solid var(--bms-rule);
+}
+.composer textarea {
+  width: 100%;
+  min-height: 90px;
+  max-height: 180px;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid var(--bms-rule-strong);
+  border-radius: 12px;
+  background: var(--bms-sunken);
+  color: var(--bms-text);
+  font: inherit;
+  font-size: 14px;
+}
+.sendRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+.sendRow span {
+  font-size: 10px;
+  color: var(--bms-muted);
+}
+.sendRow button {
+  padding-inline: 12px;
+}

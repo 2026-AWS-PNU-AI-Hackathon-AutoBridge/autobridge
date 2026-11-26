@@ -1,0 +1,349 @@
+# ai/ 검사(deploy: false) · 배포(deploy: true). ci.yml이 부름
+name: ai
+
+on:
+  workflow_call:
+    inputs:
+      deploy:
+        description: true면 배포 단계(prepare → publish → deploy → smoke → rollback)만, false면 검사만
+        type: boolean
+        default: false
+      ref:
+        description: 배포할 커밋 SHA = 이미지 태그 (수동 롤백이면 그 커밋)
+        type: string
+        default: ''
+    outputs:
+      contract:
+        description: 계약 시험 결과 success | failure | cancelled (안 돌았으면 빈 값, 규약 라벨용)
+        value: ${{ jobs.contract.outputs.result }}
+
+permissions:
+  contents: read
+
+env:
+  REF: ${{ inputs.ref || github.sha }}
+
+jobs:
+  check:
+    name: 형식 · 타입 · 단위 · 속성 시험
+    if: ${{ !inputs.deploy && github.event_name != 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: ai/uv.lock
+      - run: uv sync --frozen
+      - run: uv run ruff check . && uv run ruff format --check .
+      - name: 타입 검사 (pyright standard)
+        run: uv run pyright
+      - name: 의존성 취약점 (pip-audit)
+        run: uv run poe audit
+      - name: 단위 시험 (AWS · 소켓 서버 없이, 커버리지가 pyproject fail_under 미만이면 실패)
+        run: uv run pytest -m "not contract and not eval and not integration" --cov=autobridge_ai
+  integration:
+    name: 통합 시험 (실제 Modbus TCP 가상 미터 · 게이트웨이 소켓)
+    if: ${{ !inputs.deploy && github.event_name != 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: ai/uv.lock
+      - run: uv sync --frozen
+      - run: uv run pytest -m "integration and not contract and not eval"
+  contract:
+    name: 계약 시험
+    outputs:
+      result: ${{ steps.result.outputs.result }}
+    if: ${{ !inputs.deploy && github.event_name != 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai
+    env:
+      CONTRACTS_DIR: ${{ github.workspace }}/docs/contracts
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: ai/uv.lock
+      - run: uv sync --frozen
+      - name: 계약 → 모델 다시 생성, 커밋된 파일과 다르면 실패
+        run: uv run poe gen-models && git diff --exit-code -- src/autobridge_ai/contracts/
+      - run: uv run pytest -m contract
+      - id: result
+        if: always()
+        name: 결과 기록 (규약 라벨용)
+        working-directory: .
+        env:
+          STATUS: ${{ job.status }}
+        run: echo "result=$STATUS" >> "$GITHUB_OUTPUT"
+  eval:
+    name: 정확도 회귀 (읽기 · 표준화 · Agent 코드나 모델 설정이 바뀐 PR만)
+    if: ${{ !inputs.deploy && github.event_name == 'pull_request' && github.base_ref == 'develop' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: ai
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - id: changed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ ! -f data/baseline.json ]; then
+            echo "::notice::ai/data/baseline.json이 없어 건너뜀 — poe eval --write-baseline으로 첫 기준선을 커밋한 뒤부터 검사"
+            exit 0
+          fi
+          # --relative: ai/ 기준 경로
+          if git diff --name-only --relative "$BASE"...HEAD | grep -Eq '^src/autobridge_ai/(core|agents)/|^config/models\.yaml$|^data/(gold\.csv|baseline\.json)$'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            # 정답표(data/gold.csv)가 들어오기 전에는 fixture dry-run으로 비교 (Bedrock 없음)
+            if [ -f data/gold.csv ]; then echo "mode=bedrock" >> "$GITHUB_OUTPUT"; else echo "mode=fixture" >> "$GITHUB_OUTPUT"; fi
+          fi
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        if: steps.changed.outputs.run == 'true'
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        if: steps.changed.outputs.mode == 'bedrock'
+        with:
+          role-to-assume: ${{ vars.AI_EVAL_ROLE_ARN }}
+          aws-region: ap-northeast-2
+      - name: 개발용 정답표 30줄 채점 → 기준선과 비교 (실패하면 한 번 더 채점)
+        if: steps.changed.outputs.mode == 'bedrock'
+        run: |
+          uv sync --frozen
+          uv run poe eval --gold data/gold.csv --split dev --baseline data/baseline.json \
+            --max-drop 2 --max-confident-wrong-increase 0 --retry 1
+      - name: 정답표 전 — fixture dry-run(읽기 오류 + 지금 core 규칙 검사) 채점 → 기준선과 비교
+        if: steps.changed.outputs.mode == 'fixture'
+        run: |
+          uv sync --frozen
+          uv run poe eval --gold tests/fixtures/gold_gimac1000.csv --split dev --baseline data/baseline.json \
+            --dry-run --max-drop 2 --max-confident-wrong-increase 0 --retry 1
+  image:
+    name: 이미지 ${{ matrix.target }} 빌드 · 취약점
+    if: ${{ !inputs.deploy && github.event_name != 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { target: api, platform: linux/amd64 }
+          - { target: edge, platform: linux/amd64 }
+          - { target: meter, platform: linux/amd64 }
+          - { target: steps, platform: linux/amd64 }
+          - { target: runtime, platform: linux/arm64 }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
+        if: matrix.platform == 'linux/arm64'
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: ai
+          file: ai/docker/${{ matrix.target }}/Dockerfile
+          platforms: ${{ matrix.platform }}
+          load: true
+          provenance: false
+          sbom: false
+          build-args: BUILD_SHA=${{ github.sha }}
+          tags: ai-${{ matrix.target }}:${{ github.sha }}
+          cache-from: type=gha,scope=ai-${{ matrix.target }}
+          cache-to: type=gha,mode=max,scope=ai-${{ matrix.target }}
+      - name: 이미지 취약점 (PR에서는 CRITICAL · HIGH면 실패)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        continue-on-error: ${{ github.event_name != 'pull_request' }}
+        with:
+          image-ref: ai-${{ matrix.target }}:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+
+  # ---------- 배포 (deploy: true — ci.yml이 main 푸시 · 수동 롤백에서 ai 검사 · infra 배포 뒤에 부름) ----------
+  prepare:
+    name: 지금 배포된 태그 기록 (롤백용)
+    if: ${{ inputs.deploy && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (vars.DEPLOY_FREEZE != 'true' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    environment: aws-ai
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      prev: ${{ steps.prev.outputs.json }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ vars.AI_DEPLOY_ROLE_ARN }}
+          aws-region: ap-northeast-2
+      - id: prev
+        run: |
+          json=$(aws ssm get-parameters --names /autobridge/ai-api/image-tag /autobridge/edge/image-tag /autobridge/meter/image-tag /autobridge/steps/image-tag /autobridge/agent-runtime/image-tag \
+            --query 'Parameters[].{n: Name, v: Value}' --output json | jq -c .)
+          echo "json=$json" >> "$GITHUB_OUTPUT"
+  publish:
+    name: 이미지 ${{ matrix.target }} 빌드 · 푸시
+    needs: [prepare]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
+    runs-on: ubuntu-latest
+    environment: aws-ai
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      matrix:
+        include:
+          - { target: api, repo: autobridge-ai-api, platform: linux/amd64 }
+          - { target: edge, repo: autobridge-edge, platform: linux/amd64 }
+          - { target: meter, repo: autobridge-meter, platform: linux/amd64 }
+          - { target: steps, repo: autobridge-steps, platform: linux/amd64 }
+          - { target: runtime, repo: autobridge-agent-runtime, platform: linux/arm64 }
+    steps:
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ vars.AI_DEPLOY_ROLE_ARN }}
+          aws-region: ap-northeast-2
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
+      - id: exists
+        name: 이미 있는 태그면 다시 만들지 않음 (수동 롤백 · 재실행)
+        env:
+          REPO: ${{ matrix.repo }}
+        run: |
+          if aws ecr describe-images --repository-name "$REPO" --image-ids imageTag="$REF" >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: steps.exists.outputs.skip != 'true'
+        with:
+          ref: ${{ env.REF }}
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
+        if: steps.exists.outputs.skip != 'true' && matrix.platform == 'linux/arm64'
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+        if: steps.exists.outputs.skip != 'true'
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        if: steps.exists.outputs.skip != 'true'
+        with:
+          context: ai
+          file: ai/docker/${{ matrix.target }}/Dockerfile
+          platforms: ${{ matrix.platform }}
+          push: true
+          provenance: false
+          sbom: false
+          build-args: BUILD_SHA=${{ env.REF }}
+          tags: ${{ steps.ecr.outputs.registry }}/${{ matrix.repo }}:${{ env.REF }}
+          cache-from: type=gha,scope=ai-${{ matrix.target }}
+  deploy:
+    name: SSM 태그 → cdk deploy
+    needs: [prepare, publish]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    environment: aws-ai
+    concurrency:
+      group: deploy-ai
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      deployed: ${{ steps.cdk.outputs.deployed }}
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ vars.AI_DEPLOY_ROLE_ARN }}
+          aws-region: ap-northeast-2
+      - name: CDK 코드 받기 (같은 레포 infra/ — 이 실행의 커밋)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: infra/.nvmrc
+          cache: npm
+          cache-dependency-path: infra/package-lock.json
+      - run: npm ci
+      - name: 이미지 태그 기록
+        run: |
+          for n in /autobridge/ai-api/image-tag /autobridge/edge/image-tag /autobridge/meter/image-tag /autobridge/steps/image-tag /autobridge/agent-runtime/image-tag; do
+            aws ssm put-parameter --name "$n" --value "$REF" --type String --overwrite >/dev/null
+          done
+      - id: cdk
+        name: 자기 스택만 배포 (ECS 회로 차단기 · CloudFormation 롤백 포함)
+        run: |
+          if ! aws cloudformation describe-stacks --stack-name AutoBridge-AiServices >/dev/null 2>&1; then
+            echo "::notice::인프라 첫 배포 전 — 이미지 · 태그만 올리고 cdk deploy는 건너뜀"
+            echo "deployed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          TAGS_RAW=$(bash scripts/image-tags.sh)  # 실패하면 여기서 멈춤 (< <(...)는 실패를 넘기지 않음)
+          mapfile -t TAGS <<< "$TAGS_RAW"
+          npx cdk deploy AutoBridge-AiServices AutoBridge-Pipeline AutoBridge-Agent --exclusively --require-approval never "${TAGS[@]}"
+          echo "deployed=true" >> "$GITHUB_OUTPUT"
+  smoke:
+    needs: [deploy]
+    if: ${{ !cancelled() && needs.deploy.result == 'success' && needs.deploy.outputs.deployed == 'true' }}
+    uses: ./.github/workflows/smoke.yml
+    with:
+      environment: aws-ai
+      level: 2
+      aws-role: ${{ vars.AI_DEPLOY_ROLE_ARN }}
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+  rollback:
+    needs: [prepare, deploy, smoke]
+    if: always() && needs.prepare.result == 'success' && (needs.deploy.result == 'failure' || needs.smoke.result == 'failure' || needs.smoke.outputs.result == 'fail')
+    runs-on: ubuntu-latest
+    environment: aws-ai
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ vars.AI_DEPLOY_ROLE_ARN }}
+          aws-region: ap-northeast-2
+      - name: CDK 코드 받기 (같은 레포 infra/)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: infra/.nvmrc
+          cache: npm
+          cache-dependency-path: infra/package-lock.json
+      - run: npm ci
+      - name: 이전 태그로 되돌리고 다시 배포
+        env:
+          PREV: ${{ needs.prepare.outputs.prev }}
+        run: |
+          printf '%s' "$PREV" | jq -c '.[]' | while read -r p; do
+            aws ssm put-parameter --name "$(jq -r .n <<<"$p")" --value "$(jq -r .v <<<"$p")" --type String --overwrite >/dev/null
+          done
+          TAGS_RAW=$(bash scripts/image-tags.sh)  # 실패하면 여기서 멈춤 (< <(...)는 실패를 넘기지 않음)
+          mapfile -t TAGS <<< "$TAGS_RAW"
+          npx cdk deploy AutoBridge-AiServices AutoBridge-Pipeline AutoBridge-Agent --exclusively --require-approval never "${TAGS[@]}"
+      - name: 버그 이슈 자동 생성
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create -R "$GITHUB_REPOSITORY" --label type:bug --label prio:S --label area:ai \
+            --title "fix(ai): 배포 실패로 자동 롤백 (${REF:0:7})" \
+            --body "실행 기록: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
